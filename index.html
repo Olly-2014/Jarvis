@@ -191,6 +191,7 @@ html[data-skin="claude"] #dbk.open{opacity:1;pointer-events:auto}
 /* ===== chat Claude: layout a schermo intero, compositore sempre visibile ===== */
 html[data-skin="claude"],html[data-skin="claude"] body{height:100%;overflow:hidden}
 html[data-skin="claude"] #app,html[data-skin="claude"] #drawer,html[data-skin="claude"] #dbk{touch-action:pan-y}
+html[data-skin="claude"] #drawer{will-change:transform}
 html[data-skin="claude"] #app{height:var(--vvh,100dvh);min-height:0;display:flex;flex-direction:column;gap:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);margin:0 auto}
 html[data-skin="claude"] header{padding:8px 14px 8px;border-bottom:1px solid var(--line);flex:none;gap:10px}
 html[data-skin="claude"] header h1{font-size:19px;font-weight:650}
@@ -231,8 +232,9 @@ html[data-skin="claude"] .pill{background:var(--chip)}
 html[data-skin="claude"] .inbar{margin:4px 12px calc(env(safe-area-inset-bottom) * .45 + 6px)}
 html[data-skin="claude"] #log{padding:12px 16px 14px}
 html[data-skin="claude"] #plusm{bottom:calc(env(safe-area-inset-bottom) * .45 + 72px)}
-html[data-skin="claude"] .inbar .b::before{content:"";width:22px;height:22px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5L12 5l6.5 6.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5L12 5l6.5 6.5'/%3E%3C/svg%3E") center/contain no-repeat;font-size:0}
-html[data-skin="claude"] .inbar .b.stop::before{width:14px;height:14px;border-radius:3px;-webkit-mask:none;mask:none}
+html[data-skin="claude"] .inbar .b{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5L12 5l6.5 6.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:26px 26px}
+html[data-skin="claude"] .inbar .b.stop{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='2.5' fill='white'/%3E%3C/svg%3E")}
+html[data-skin="claude"] .inbar .b::before{content:none}
 /* ===== impostazioni stile Claude ===== */
 html[data-skin="claude"] .col{display:contents}
 html[data-skin="claude"] .col .panel:not(.chatp){display:none}
@@ -541,20 +543,33 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   function paintList() { listHtml($("#dlist"), searchQ); listHtml($("#hlist"), ""); }
   function openDrawer() { $("#drawer").classList.add("open"); $("#dbk").classList.add("open"); paintList(); }
   function closeDrawer() { $("#drawer").classList.remove("open"); $("#dbk").classList.remove("open"); }
-  // swipe: destra apre il menu, sinistra lo chiude (solo grafica Claude, schermi stretti)
+  // swipe: il menu segue il dito; al rilascio scatta aperto/chiuso (solo grafica Claude, schermi stretti)
   (function () {
-    let x0 = 0, y0 = 0, ok = false;
+    const dr = $("#drawer"), bk = $("#dbk");
+    let x0 = 0, y0 = 0, ok = false, mode = null, W = 300, lx = 0, lt = 0, v = 0, off = 0;
     const skip = (el) => { for (; el && el !== document.body; el = el.parentElement) { if (/^(TEXTAREA|INPUT|SELECT|PRE)$/.test(el.tagName) || el.id === "pghead" || el.id === "sset" || el.classList.contains("pg-open")) return true; } return false; };
-    const act = (t) => {
-      if (!ok) return; const dx = t.clientX - x0, dy = t.clientY - y0;
-      if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx) * 0.7) return;
-      ok = false; const open = $("#drawer").classList.contains("open");
-      if (dx > 0 && !open && x0 > 20) openDrawer(); else if (dx < 0 && open) closeDrawer();
-    };
-    document.addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; ok = e.touches.length === 1 && document.documentElement.getAttribute("data-skin") === "claude" && innerWidth < 1000 && !skip(e.target) && !$("#auth").classList.contains("open"); }, { passive: true });
-    document.addEventListener("touchmove", (e) => act(e.touches[0]), { passive: true });
-    document.addEventListener("touchend", (e) => act(e.changedTouches[0]), { passive: true });
-    document.addEventListener("touchcancel", () => { ok = false; }, { passive: true });
+    const paint = () => { dr.style.transform = "translateX(" + off + "px)"; bk.style.opacity = String(Math.max(0, Math.min(1, 1 + off / W))); };
+    function begin(dx) {
+      const open = dr.classList.contains("open");
+      if (dx > 0 && !open && x0 > 20) mode = "open"; else if (dx < 0 && open) mode = "close"; else return false;
+      W = dr.offsetWidth || 300; dr.style.transition = "none"; bk.style.transition = "none"; dr.style.visibility = "visible"; bk.style.pointerEvents = "auto"; return true;
+    }
+    function end(commit) {
+      const m = mode; mode = null; if (!m) return;
+      const frac = 1 + off / W, want = commit ? (v > 0.35 ? true : v < -0.35 ? false : frac > 0.5) : m === "close";
+      dr.style.transition = ""; bk.style.transition = ""; void dr.offsetWidth;
+      dr.style.transform = ""; dr.style.visibility = ""; bk.style.opacity = ""; bk.style.pointerEvents = "";
+      if (want) openDrawer(); else closeDrawer();
+    }
+    document.addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = lx = t.clientX; y0 = t.clientY; lt = e.timeStamp; v = 0; mode = null; ok = e.touches.length === 1 && document.documentElement.getAttribute("data-skin") === "claude" && innerWidth < 1000 && !skip(e.target) && !$("#auth").classList.contains("open"); }, { passive: true });
+    document.addEventListener("touchmove", (e) => {
+      if (!ok) return; const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (!mode) { if (Math.abs(dx) < 10) return; if (Math.abs(dy) > Math.abs(dx) * 0.8 || !begin(dx)) { ok = false; return; } }
+      const dt = e.timeStamp - lt; if (dt > 0) v = 0.7 * v + 0.3 * ((t.clientX - lx) / dt); lx = t.clientX; lt = e.timeStamp;
+      off = mode === "open" ? Math.max(-W, Math.min(0, -W + dx)) : Math.max(-W, Math.min(0, dx)); paint();
+    }, { passive: true });
+    document.addEventListener("touchend", () => { ok = false; end(true); }, { passive: true });
+    document.addEventListener("touchcancel", () => { ok = false; end(true); }, { passive: true });
   })();
   $("#menub").onclick = openDrawer; $("#dbk").onclick = closeDrawer;
   $("#dnew").onclick = () => { newChat(); closeSettings && closeSettings(); };
@@ -599,6 +614,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
+  const BUILD = "05.12 · 11.20";
   const sbody = $("#sbody");
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
   function paintSettings() {
@@ -621,6 +637,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       '<button class="sacc" data-pg="pg-acc"><span class="sav">' + esc((em || "J")[0].toUpperCase()) + '</span><span class="tx"><div class="n">' + esc(em || "Non hai effettuato l\u2019accesso") + '</div><div class="m">' + (S.hasKey ? "Chiave NVIDIA salvata" : "Personale") + '</div></span><svg class="cv" viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round"><path d="M9 6l6 6-6 6"/></svg></button>' +
       '<div class="sgrp">' + rows1.map(row).join("") + '</div><div class="sgrp">' + rows2.map(row).join("") + '</div>' +
       (S.session ? '<div class="sgrp"><button class="srow red" id="sout"><span class="ic"><svg viewBox="0 0 24 24">' + IC.out + '</svg></span><span class="lb">Esci</span></button></div>' : '');
+    sbody.insertAdjacentHTML("beforeend", '<div style="text-align:center;color:var(--mut);font-size:13px;padding:6px 0 20px">J.A.R.V.I.S. · versione '+BUILD+"</div>");
     sbody.querySelectorAll("[data-pg]").forEach((b) => (b.onclick = () => openPage(b.dataset.pg)));
     const o = $("#sout"); if (o) o.onclick = () => { closeSettings(); doLogout(); };
   }
