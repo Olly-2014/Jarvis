@@ -215,8 +215,6 @@ html[data-skin="claude"] .inbar textarea{border:0;background:transparent;font-si
 html[data-skin="claude"] .inbar textarea:focus{border:0}
 html[data-skin="claude"] .plus{width:44px;height:44px;border:0;background:var(--chip)}
 html[data-skin="claude"] .inbar .b{font-size:0;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
-html[data-skin="claude"] .inbar .b::before{content:"\2191";font-size:24px;font-weight:700;line-height:1;color:#fff}
-html[data-skin="claude"] .inbar .b.stop::before{content:"\25A0";font-size:15px}
 html[data-skin="claude"] #plusm{left:14px;bottom:calc(78px + env(safe-area-inset-bottom))}
 html[data-skin="claude"] #pend{padding:0 16px 4px}
 html[data-skin="claude"] .th{width:72px;height:72px}
@@ -236,7 +234,7 @@ html[data-skin="claude"] #log{padding:12px 16px 14px}
 html[data-skin="claude"] #plusm{bottom:calc(env(safe-area-inset-bottom) * .3 + 72px)}
 html[data-skin="claude"] .inbar .b{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5L12 5l6.5 6.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:26px 26px}
 html[data-skin="claude"] .inbar .b.stop{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='2.5' fill='white'/%3E%3C/svg%3E")}
-html[data-skin="claude"] .inbar .b::before{content:none}
+html[data-skin="claude"] .inbar .b::before,html[data-skin="claude"] .inbar .b.stop::before{content:none;display:none}
 /* ===== impostazioni stile Claude ===== */
 html[data-skin="claude"] .col{display:contents}
 html[data-skin="claude"] .col .panel:not(.chatp){display:none}
@@ -617,7 +615,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "05.12 · 11.55";
+  const BUILD = "05.12 · 12.10";
   const sbody = $("#sbody");
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
   function paintSettings() {
