@@ -218,6 +218,7 @@ html[data-skin="claude"] .inbar .b{font-size:0;width:44px;height:44px;min-height
 html[data-skin="claude"] #plusm{left:14px;bottom:calc(78px + env(safe-area-inset-bottom))}
 html[data-skin="claude"] #pend{padding:0 16px 4px}
 html[data-skin="claude"] .th{width:72px;height:72px}
+.gr{font-size:30px;font-weight:600;line-height:1.2;color:var(--ink);margin-bottom:6px}.grs{font-size:19px}
 .stopnote{margin-top:8px;font-size:14px;font-style:italic;color:var(--mut)}
 .m p{margin:0 0 .75em}.m p:last-child{margin-bottom:0}
 .panel .m ul,.panel .m ol,.m ul,.m ol{margin:.2em 0 .8em;padding:0 0 0 1.4em;font-size:inherit}.m li{margin:.3em 0}
@@ -310,6 +311,11 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     <div class="panel hist-panel" id="pg-hist" data-t="Chat"><h2>CRONOLOGIA</h2>
       <button class="btn" id="hnew" style="margin-top:0">+ Nuova chat</button>
       <div id="hlist"></div>
+    </div>
+    <div class="panel" id="pg-nick" data-t="Soprannome"><h2>SOPRANNOME</h2>
+      <label class="l" for="nick">Come vuoi che ti chiami?</label>
+      <input id="nick" class="field" maxlength="30" placeholder="Il tuo soprannome" autocomplete="nickname" autocapitalize="words" enterkeyhint="done">
+      <p class="note">Lo uso per salutarti all'inizio di ogni chat e, ogni tanto, nelle risposte. Si salva sul tuo account.</p>
     </div>
     <div class="panel" id="pg-skin" data-t="Grafica"><h2>GRAFICA</h2>
       <label class="l" for="skin">Aspetto dell'app</label>
@@ -443,7 +449,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   const $ = (s) => document.querySelector(s);
   const LS = "jarvis.nvidia.v1";
   const S = { session: null, hist: [], chats: [], cur: null, hasKey: false, busy: false, files: [], msgs: 0, abort: null, mode: "in" };
-  const prefs = { model: "nvidia/llama-3.3-nemotron-super-49b-v1.5", temp: 40, skin: "claude" };
+  const prefs = { model: "nvidia/llama-3.3-nemotron-super-49b-v1.5", temp: 40, skin: "claude", nick: "" };
 
   // ---------- utilità
   const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -587,6 +593,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     pal: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-.6-1.2.1-2.5 1.6-2.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/>',
     doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>',
     gauge: '<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/>',
+    smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c.9 1.2 2 1.8 3.5 1.8s2.6-.6 3.5-1.8M9 9.5v.01M15 9.5v.01"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     chat: '<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',
     term: '<path d="M4 17l6-5-6-5M12 19h8"/>',
@@ -616,13 +623,14 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "05.12 · 12.20";
+  const BUILD = "05.12 · 12.40";
   const sbody = $("#sbody");
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
   function paintSettings() {
     const em = S.session && S.session.user && S.session.user.email;
     const rows1 = [
       ["person", "Account", em || "non effettuato", "pg-acc"],
+      ["smile", "Soprannome", prefs.nick || "non impostato", "pg-nick"],
       ["key", "Chiave NVIDIA", S.hasKey ? $("#sKey").textContent.replace("salvata ", "") : "assente", "pg-acc"],
       ["chip", "Modello", shortModel(), "pg-model"],
       ["pal", "Grafica", prefs.skin === "hud" ? "HUD sci-fi" : "Claude", "pg-skin"],
@@ -662,12 +670,14 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     $("#saveKey").disabled = !on; $("#key").disabled = !on;
     msg(on ? "online" : "offline", on ? "on" : "");
     if (!on) { S.hasKey = false; paintKey(null); }
+    paintEmpty();
   }
   function paintKey(info) {
     S.hasKey = !!(info && info.has_key);
     $("#sKey").textContent = S.hasKey ? "salvata ••••" + info.last4 : "assente"; $("#sKey").className = S.hasKey ? "ok" : "bad";
     $("#delKey").style.display = S.hasKey ? "" : "none";
     $("#saveKey").textContent = S.hasKey ? "Sostituisci chiave" : "Salva chiave";
+    paintEmpty();
   }
   async function loadAccountData() {
     try { paintKey(await api("/rest/v1/rpc/key_status", { method: "POST", body: {} })); if (S.hasKey) loadModels(); } catch (e) { $("#kinfo").textContent = "Impossibile leggere lo stato della chiave: " + e.message; }
@@ -675,7 +685,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       const rows = await api("/rest/v1/jarvis_state?select=chat,settings&limit=1");
       if (rows && rows[0]) {
         mergeRemote(rows[0].chat); persistLocal(); paintList();
-        const st = rows[0].settings || {}; if (st.model) { prefs.model = st.model; } if (typeof st.temp === "number") prefs.temp = st.temp; if (st.skin) prefs.skin = st.skin; if (st.manual) prefs.manual = true; paintPrefs();
+        const st = rows[0].settings || {}; if (st.model) { prefs.model = st.model; } if (typeof st.temp === "number") prefs.temp = st.temp; if (st.skin) prefs.skin = st.skin; if (st.manual) prefs.manual = true; if (typeof st.nick === "string") { prefs.nick = st.nick; $("#nick").value = st.nick; paintEmpty(); } paintPrefs();
         $("#tSync").textContent = "ok";
       } else $("#tSync").textContent = "nuovo account";
     } catch (e) { $("#tSync").textContent = "errore"; }
@@ -751,6 +761,8 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     $("#temp").value = prefs.temp; $("#tv").textContent = (prefs.temp / 100).toFixed(2).replace(".", ",");
   }
   function applySkin() { const hud = prefs.skin === "hud"; $("#tc1").content = hud ? "#071044" : "#f6f5f2"; $("#tc2").content = hud ? "#071044" : "#0f1115"; document.documentElement.setAttribute("data-skin", prefs.skin === "hud" ? "hud" : "claude"); closeSettings(); $("#hset").textContent = "Impostazioni"; }
+  $("#nick").value = prefs.nick || "";
+  $("#nick").oninput = (e) => { prefs.nick = e.target.value.replace(/\s+/g, " ").slice(0, 30); sv(LS + ".p", prefs); paintEmpty(); clearTimeout(S.nt); S.nt = setTimeout(sync, 800); };
   $("#skin").onchange = (e) => { prefs.skin = e.target.value; applySkin(); sv(LS + ".p", prefs); sync(); };
   $("#model").onchange = (e) => { if (e.target.value === "custom") { $("#modelc").style.display = ""; $("#modelc").focus(); } else { prefs.model = e.target.value; prefs.manual = true; $("#modelc").style.display = "none"; } sv(LS + ".p", prefs); sync(); };
   $("#modelc").onchange = (e) => { if (e.target.value.trim()) { prefs.model = e.target.value.trim(); prefs.manual = true; sv(LS + ".p", prefs); sync(); } };
@@ -818,8 +830,15 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     const t = d.lastChild; if (role === "user" || cls) t.textContent = text; else t.innerHTML = md(text);
     log.appendChild(d); log.scrollTop = log.scrollHeight; return t;
   }
+  function emptyHtml() {
+    if (!S.session) return "Accedi, salva la tua chiave NVIDIA nelle impostazioni e scrivimi.";
+    if (!S.hasKey) return "Salva la tua chiave NVIDIA nelle impostazioni per iniziare.";
+    const h = new Date().getHours(), g = h >= 5 && h < 13 ? "Buongiorno" : h >= 13 && h < 18 ? "Buon pomeriggio" : "Buonasera", n = (prefs.nick || "").trim();
+    return '<div class="gr">' + esc(n ? g + ", " + n : g) + '</div><div class="grs">Come posso aiutarti oggi?</div>';
+  }
+  function paintEmpty() { const e = $("#empty"); if (e) e.innerHTML = emptyHtml(); }
   function renderAll() {
-    log.innerHTML = ""; if (!S.hist.length) log.innerHTML = '<div class="empty" id="empty">Accedi, salva la tua chiave NVIDIA nelle impostazioni e scrivimi.</div>';
+    log.innerHTML = ""; if (!S.hist.length) log.innerHTML = '<div class="empty" id="empty">' + emptyHtml() + "</div>";
     S.hist.forEach((m) => { const t = addMsg(m.role === "user" ? "user" : "ai", m.content + (m.img ? "  📷×" + m.img : "")); if (m.stopped) t.insertAdjacentHTML("beforeend", '<div class="stopnote">Risposta interrotta dall\u2019utente</div>'); }); $("#tMsg").textContent = S.hist.length;
   }
   function busy(v) { S.busy = v; $("#app").classList.toggle("busy", v); $("#cap").textContent = v ? "J.A.R.V.I.S. STA ELABORANDO…" : "J.A.R.V.I.S. È IN ATTESA"; const b = $("#send"); b.textContent = v ? "Stop" : "Invia"; b.classList.toggle("stop", v); }
@@ -834,7 +853,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     if (!S.session) { addMsg("ai", "Prima devi accedere: usa «Accedi / Registrati» nel pannello Account.", "err"); $("#login").click(); return; }
     if (!S.hasKey) { addMsg("ai", "Prima salva la tua chiave NVIDIA nel pannello Account.", "err"); return; }
     S.hist.push(imgs.length ? { role: "user", content: text, img: imgs.length } : { role: "user", content: text });
-    const sys = "Sei JARVIS, un assistente intelligente in stile sci-fi. Rispondi sempre in italiano (salvo diversa richiesta), in modo chiaro e conciso. Se non sai qualcosa, dillo." + fileContext();
+    const sys = "Sei JARVIS, un assistente intelligente in stile sci-fi. Rispondi sempre in italiano (salvo diversa richiesta), in modo chiaro e conciso. Se non sai qualcosa, dillo." + (prefs.nick.trim() ? " L'utente si chiama " + prefs.nick.trim() + ": usa il suo nome ogni tanto, con naturalezza." : "") + fileContext();
     const out = addMsg("ai", ""); out.innerHTML = "…"; busy(true);
     const t0 = performance.now(); let acc = ""; const inCh = sys.length + S.hist.slice(-30).reduce((a, m) => a + m.content.length, 0), mdl = imgs.length ? visionModel() : prefs.model;
     S.abort = new AbortController();
@@ -873,7 +892,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   const t0 = Date.now(); setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000), p = (n) => String(n).padStart(2, "0"); $("#tSes").textContent = p(Math.floor(s / 3600)) + ":" + p(Math.floor(s / 60) % 60) + ":" + p(s % 60); }, 1000);
 
   // ---------- avvio
-  const p0 = ld(LS + ".p"); if (p0) { prefs.model = p0.model || prefs.model; if (typeof p0.temp === "number") prefs.temp = p0.temp; if (p0.skin) prefs.skin = p0.skin; if (p0.manual) prefs.manual = true; }
+  const p0 = ld(LS + ".p"); if (p0) { prefs.model = p0.model || prefs.model; if (typeof p0.temp === "number") prefs.temp = p0.temp; if (p0.skin) prefs.skin = p0.skin; if (typeof p0.nick === "string") { prefs.nick = p0.nick; $("#nick").value = p0.nick; } if (p0.manual) prefs.manual = true; }
   paintPrefs();
   (function () {
     const c0 = ld(LS + ".c"), h0 = ld(LS + ".h");
