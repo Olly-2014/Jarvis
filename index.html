@@ -190,6 +190,7 @@ html[data-skin="claude"] #dbk.open{opacity:1;pointer-events:auto}
 }
 /* ===== chat Claude: layout a schermo intero, compositore sempre visibile ===== */
 html[data-skin="claude"],html[data-skin="claude"] body{height:100%;overflow:hidden}
+html[data-skin="claude"] #app,html[data-skin="claude"] #drawer,html[data-skin="claude"] #dbk{touch-action:pan-y}
 html[data-skin="claude"] #app{height:var(--vvh,100dvh);min-height:0;display:flex;flex-direction:column;gap:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);margin:0 auto}
 html[data-skin="claude"] header{padding:8px 14px 8px;border-bottom:1px solid var(--line);flex:none;gap:10px}
 html[data-skin="claude"] header h1{font-size:19px;font-weight:650}
@@ -534,14 +535,17 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   // swipe: destra apre il menu, sinistra lo chiude (solo grafica Claude, schermi stretti)
   (function () {
     let x0 = 0, y0 = 0, ok = false;
-    const skip = (el) => { for (; el && el !== document.body; el = el.parentElement) { if (/^(TEXTAREA|INPUT|SELECT)$/.test(el.tagName) || el.tagName === "PRE" || el.id === "pghead" || el.id === "sset" || el.classList.contains("pg-open")) return true; if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; } return false; };
+    const skip = (el) => { for (; el && el !== document.body; el = el.parentElement) { if (/^(TEXTAREA|INPUT|SELECT|PRE)$/.test(el.tagName) || el.id === "pghead" || el.id === "sset" || el.classList.contains("pg-open")) return true; } return false; };
+    const act = (t) => {
+      if (!ok) return; const dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx) * 0.7) return;
+      ok = false; const open = $("#drawer").classList.contains("open");
+      if (dx > 0 && !open && x0 > 20) openDrawer(); else if (dx < 0 && open) closeDrawer();
+    };
     document.addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; ok = e.touches.length === 1 && document.documentElement.getAttribute("data-skin") === "claude" && innerWidth < 1000 && !skip(e.target) && !$("#auth").classList.contains("open"); }, { passive: true });
-    document.addEventListener("touchend", (e) => {
-      if (!ok) return; ok = false; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
-      if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
-      const open = $("#drawer").classList.contains("open");
-      if (dx > 0 && !open && x0 > 24) openDrawer(); else if (dx < 0 && open) closeDrawer();
-    }, { passive: true });
+    document.addEventListener("touchmove", (e) => act(e.touches[0]), { passive: true });
+    document.addEventListener("touchend", (e) => act(e.changedTouches[0]), { passive: true });
+    document.addEventListener("touchcancel", () => { ok = false; }, { passive: true });
   })();
   $("#menub").onclick = openDrawer; $("#dbk").onclick = closeDrawer;
   $("#dnew").onclick = () => { newChat(); closeSettings && closeSettings(); };
