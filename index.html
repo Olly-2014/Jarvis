@@ -210,6 +210,7 @@ html[data-skin="claude"] .hbtn{display:inline-block;border-radius:999px;letter-s
     <div class="panel"><h2>TELEMETRIA</h2>
       <div class="kv"><span>Tempo sessione</span><span id="tSes">00:00:00</span></div>
       <div class="kv"><span>Messaggi</span><span id="tMsg">0</span></div>
+      <div class="kv"><span>Primo token</span><span id="tTtf">—</span></div>
       <div class="kv"><span>Ultima risposta</span><span id="tLat">—</span></div>
       <div class="kv"><span>Sincronizzazione</span><span id="tSync">—</span></div>
     </div>
@@ -316,7 +317,7 @@ html[data-skin="claude"] .hbtn{display:inline-block;border-radius:999px;letter-s
       const rows = await api("/rest/v1/jarvis_state?select=chat,settings&limit=1");
       if (rows && rows[0]) {
         if (Array.isArray(rows[0].chat) && rows[0].chat.length && !S.hist.length) { S.hist = rows[0].chat; renderAll(); }
-        const st = rows[0].settings || {}; if (st.model) { prefs.model = st.model; } if (typeof st.temp === "number") prefs.temp = st.temp; if (st.skin) prefs.skin = st.skin; paintPrefs();
+        const st = rows[0].settings || {}; if (st.model) { prefs.model = st.model; } if (typeof st.temp === "number") prefs.temp = st.temp; if (st.skin) prefs.skin = st.skin; if (st.manual) prefs.manual = true; paintPrefs();
         $("#tSync").textContent = "ok";
       } else $("#tSync").textContent = "nuovo account";
     } catch (e) { $("#tSync").textContent = "errore"; }
@@ -369,7 +370,7 @@ html[data-skin="claude"] .hbtn{display:inline-block;border-radius:999px;letter-s
 
   // ---------- elenco modelli (dall'account NVIDIA)
   const BAD = /embed|rerank|retriev|guard|safety|parse|clip|vila|vision|ocr|tts|asr|riva|reward|detect|diffusion|stable|sdxl|flux|nemoretriever|-vl|image|audio|speech|translate|bge|nv-/i;
-  const PREF = [/nemotron-super/i, /nemotron-ultra/i, /llama-3\.3-70b/i, /deepseek/i, /qwen/i, /llama-3\.1-70b/i, /mistral/i];
+  const PREF = [/llama-3\.1-8b/i, /nemotron-nano/i, /llama-3\.2-3b/i, /gemma.*(2b|9b|12b)/i, /mistral-small|ministral|mistral-7b/i, /phi-3|phi-4/i, /llama-3\.3-70b/i, /nemotron-super/i];
   async function loadModels() {
     try {
       const t = await token(); if (!t) return;
@@ -379,7 +380,7 @@ html[data-skin="claude"] .hbtn{display:inline-block;border-radius:999px;letter-s
       const sel = $("#model"); sel.innerHTML = "";
       ids.forEach((id) => { const o = document.createElement("option"); o.value = id; o.textContent = id; sel.appendChild(o); });
       const c = document.createElement("option"); c.value = "custom"; c.textContent = "Altro (scrivi il nome)…"; sel.appendChild(c);
-      if (!ids.includes(prefs.model)) { let pick = null; for (const re of PREF) { pick = ids.find((x) => re.test(x)); if (pick) break; } prefs.model = pick || ids[0]; sv(LS + ".p", prefs); }
+      if (!ids.includes(prefs.model) || !prefs.manual) { let pick = null; for (const re of PREF) { pick = ids.find((x) => re.test(x)); if (pick) break; } if (pick) prefs.model = pick; else if (!ids.includes(prefs.model)) prefs.model = ids[0]; sv(LS + ".p", prefs); }
       paintPrefs(); $("#tv").textContent = (prefs.temp / 100).toFixed(2).replace(".", ",");
     } catch (e) {}
   }
@@ -394,8 +395,8 @@ html[data-skin="claude"] .hbtn{display:inline-block;border-radius:999px;letter-s
   function applySkin() { document.documentElement.setAttribute("data-skin", prefs.skin === "hud" ? "hud" : "claude"); document.body.classList.remove("sheet"); $("#hset").textContent = "Impostazioni"; }
   $("#skin").onchange = (e) => { prefs.skin = e.target.value; applySkin(); sv(LS + ".p", prefs); sync(); };
   $("#hset").onclick = () => { const o = document.body.classList.toggle("sheet"); $("#hset").textContent = o ? "Chat" : "Impostazioni"; };
-  $("#model").onchange = (e) => { if (e.target.value === "custom") { $("#modelc").style.display = ""; $("#modelc").focus(); } else { prefs.model = e.target.value; $("#modelc").style.display = "none"; } sv(LS + ".p", prefs); sync(); };
-  $("#modelc").onchange = (e) => { if (e.target.value.trim()) { prefs.model = e.target.value.trim(); sv(LS + ".p", prefs); sync(); } };
+  $("#model").onchange = (e) => { if (e.target.value === "custom") { $("#modelc").style.display = ""; $("#modelc").focus(); } else { prefs.model = e.target.value; prefs.manual = true; $("#modelc").style.display = "none"; } sv(LS + ".p", prefs); sync(); };
+  $("#modelc").onchange = (e) => { if (e.target.value.trim()) { prefs.model = e.target.value.trim(); prefs.manual = true; sv(LS + ".p", prefs); sync(); } };
   $("#temp").oninput = (e) => { prefs.temp = +e.target.value; $("#tv").textContent = (prefs.temp / 100).toFixed(2).replace(".", ","); sv(LS + ".p", prefs); };
   $("#temp").onchange = sync;
 
@@ -460,7 +461,7 @@ html[data-skin="claude"] .hbtn{display:inline-block;border-radius:999px;letter-s
         let i; while ((i = buf.indexOf("\n")) >= 0) {
           const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
           if (!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if (d === "[DONE]") continue;
-          try { const c = JSON.parse(d).choices[0].delta.content; if (c) { acc += c; out.innerHTML = md(acc); log.scrollTop = log.scrollHeight; } } catch (e) {}
+          try { const c = JSON.parse(d).choices[0].delta.content; if (c) { if (!acc) $("#tTtf").textContent = ((performance.now() - t0) / 1000).toFixed(1).replace(".", ",") + " s"; acc += c; out.innerHTML = md(acc); log.scrollTop = log.scrollHeight; } } catch (e) {}
         }
       }
       if (!acc.trim()) throw new Error("Risposta vuota dal modello.");
@@ -479,7 +480,7 @@ html[data-skin="claude"] .hbtn{display:inline-block;border-radius:999px;letter-s
   const t0 = Date.now(); setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000), p = (n) => String(n).padStart(2, "0"); $("#tSes").textContent = p(Math.floor(s / 3600)) + ":" + p(Math.floor(s / 60) % 60) + ":" + p(s % 60); }, 1000);
 
   // ---------- avvio
-  const p0 = ld(LS + ".p"); if (p0) { prefs.model = p0.model || prefs.model; if (typeof p0.temp === "number") prefs.temp = p0.temp; if (p0.skin) prefs.skin = p0.skin; }
+  const p0 = ld(LS + ".p"); if (p0) { prefs.model = p0.model || prefs.model; if (typeof p0.temp === "number") prefs.temp = p0.temp; if (p0.skin) prefs.skin = p0.skin; if (p0.manual) prefs.manual = true; }
   paintPrefs();
   const h0 = ld(LS + ".h"); if (Array.isArray(h0)) { S.hist = h0; renderAll(); }
   const s0 = ld(LS + ".s");
