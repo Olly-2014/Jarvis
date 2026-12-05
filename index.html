@@ -188,6 +188,41 @@ html[data-skin="claude"] #dbk.open{opacity:1;pointer-events:auto}
   html[data-skin="claude"] .menubtn{display:none}
   html[data-skin="claude"] body{padding-left:360px}
 }
+/* ===== chat Claude: layout a schermo intero, compositore sempre visibile ===== */
+html[data-skin="claude"],html[data-skin="claude"] body{height:100%;overflow:hidden}
+html[data-skin="claude"] #app{height:var(--vvh,100dvh);min-height:0;display:flex;flex-direction:column;gap:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);margin:0 auto}
+html[data-skin="claude"] header{padding:8px 14px 8px;border-bottom:1px solid var(--line);flex:none;gap:10px}
+html[data-skin="claude"] header h1{font-size:19px;font-weight:650}
+html[data-skin="claude"] .hbtn2{width:44px;height:44px}
+html[data-skin="claude"] .hbtn2 svg{width:24px;height:24px}
+html[data-skin="claude"] .center{flex:1;min-height:0;display:flex;flex-direction:column;gap:0}
+html[data-skin="claude"] .chatp{flex:1;min-height:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+html[data-skin="claude"] .chatp h2{display:none}
+html[data-skin="claude"] #log{display:flex;flex-direction:column;flex:1;min-height:0;max-height:none;padding:14px 16px 8px;font-size:17px;-webkit-overflow-scrolling:touch}
+html[data-skin="claude"] .m{margin:0 0 20px}
+html[data-skin="claude"] .m .who{display:none}
+html[data-skin="claude"] .m .txt{font-size:17px;line-height:1.6}
+html[data-skin="claude"] .m.user{display:flex;justify-content:flex-end}
+html[data-skin="claude"] .m.user .txt{background:var(--chip);border-radius:22px;padding:10px 16px;max-width:86%;display:block}
+html[data-skin="claude"] .m.ai .txt{padding:0 2px}
+html[data-skin="claude"] .empty{margin:auto;text-align:center;font-size:21px;line-height:1.4;color:var(--mut);padding:0 28px}
+html[data-skin="claude"] .inbar{margin:6px 12px calc(10px + env(safe-area-inset-bottom));padding:6px 6px 6px 6px;border:1px solid var(--line);border-radius:30px;background:var(--panel);box-shadow:0 2px 14px rgba(0,0,0,.12);align-items:flex-end;gap:4px;flex:none}
+html[data-skin="claude"] .inbar textarea{border:0;background:transparent;font-size:17px;padding:10px 6px;min-height:44px;max-height:140px;border-radius:0;box-shadow:none}
+html[data-skin="claude"] .inbar textarea:focus{border:0}
+html[data-skin="claude"] .plus{width:44px;height:44px;border:0;background:var(--chip)}
+html[data-skin="claude"] .inbar .b{font-size:0;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+html[data-skin="claude"] .inbar .b::before{content:"\2191";font-size:24px;font-weight:700;line-height:1;color:#fff}
+html[data-skin="claude"] .inbar .b.stop::before{content:"\25A0";font-size:15px}
+html[data-skin="claude"] #plusm{left:14px;bottom:calc(78px + env(safe-area-inset-bottom))}
+html[data-skin="claude"] #pend{padding:0 16px 4px}
+html[data-skin="claude"] .th{width:72px;height:72px}
+.m p{margin:0 0 .75em}.m p:last-child{margin-bottom:0}
+.panel .m ul,.panel .m ol,.m ul,.m ol{margin:.2em 0 .8em;padding:0 0 0 1.4em;font-size:inherit}.m li{margin:.3em 0}
+.m .hd{font-weight:650;margin:.9em 0 .4em;font-size:1.06em}
+.m i{font-style:italic}
+.panel .m li,.m li{font-size:inherit;margin:.3em 0}
+html[data-skin="claude"] .m b{color:inherit;font-weight:650}
+html[data-skin="claude"] .m pre{font-size:14px}
 /* ===== impostazioni stile Claude ===== */
 html[data-skin="claude"] .col{display:contents}
 html[data-skin="claude"] .col .panel:not(.chatp){display:none}
@@ -312,7 +347,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       <div class="inbar">
         <button class="plus" id="plus" aria-label="Allega" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
         <textarea id="in" rows="1" placeholder="Scrivi un messaggio…" enterkeyhint="send"></textarea>
-        <button class="b" id="send">Invia</button>
+        <button class="b" id="send" aria-label="Invia">Invia</button>
       </div>
     </div>
   </div>
@@ -402,10 +437,24 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   const ld = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
   const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   function md(t) {
-    const parts = t.split(/```/);
-    return parts.map((p, i) => {
+    const inl = (x) => esc(x).replace(/`([^`\n]+)`/g, '<code class="i">$1</code>').replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*\w])\*([^*\n]+)\*(?!\*)/g, "$1<i>$2</i>");
+    const block = (p) => {
+      const out = []; let para = [], list = null;
+      const fp = () => { if (para.length) out.push("<p>" + para.map(inl).join("<br>") + "</p>"); para = []; };
+      const fl = () => { if (list) out.push("<" + list.t + ">" + list.i.map((x) => "<li>" + inl(x) + "</li>").join("") + "</" + list.t + ">"); list = null; };
+      for (const ln of p.split("\n")) {
+        let m;
+        if ((m = /^\s*[-*\u2022]\s+(.*)/.exec(ln))) { fp(); if (!list || list.t !== "ul") { fl(); list = { t: "ul", i: [] }; } list.i.push(m[1]); }
+        else if ((m = /^\s*\d+[.)]\s+(.*)/.exec(ln))) { fp(); if (!list || list.t !== "ol") { fl(); list = { t: "ol", i: [] }; } list.i.push(m[1]); }
+        else if ((m = /^#{1,4}\s+(.*)/.exec(ln))) { fp(); fl(); out.push('<div class="hd">' + inl(m[1]) + "</div>"); }
+        else if (!ln.trim()) { fp(); fl(); }
+        else { fl(); para.push(ln); }
+      }
+      fp(); fl(); return out.join("");
+    };
+    return t.split(/```/).map((p, i) => {
       if (i % 2) { const nl = p.indexOf("\n"); return "<pre>" + esc(nl >= 0 && nl < 20 ? p.slice(nl + 1) : p) + "</pre>"; }
-      return esc(p).replace(/`([^`\n]+)`/g, '<code class="i">$1</code>').replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>");
+      return block(p);
     }).join("");
   }
   function msg(txt, type) { $("#hstat").textContent = txt; $("#dot").className = "dot" + (type === "on" ? " on" : ""); }
@@ -482,6 +531,18 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   function paintList() { listHtml($("#dlist"), searchQ); listHtml($("#hlist"), ""); }
   function openDrawer() { $("#drawer").classList.add("open"); $("#dbk").classList.add("open"); paintList(); }
   function closeDrawer() { $("#drawer").classList.remove("open"); $("#dbk").classList.remove("open"); }
+  // swipe: destra apre il menu, sinistra lo chiude (solo grafica Claude, schermi stretti)
+  (function () {
+    let x0 = 0, y0 = 0, ok = false;
+    const skip = (el) => { for (; el && el !== document.body; el = el.parentElement) { if (/^(TEXTAREA|INPUT|SELECT)$/.test(el.tagName) || el.tagName === "PRE" || el.id === "pghead" || el.id === "sset" || el.classList.contains("pg-open")) return true; if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; } return false; };
+    document.addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; ok = e.touches.length === 1 && document.documentElement.getAttribute("data-skin") === "claude" && innerWidth < 1000 && !skip(e.target) && !$("#auth").classList.contains("open"); }, { passive: true });
+    document.addEventListener("touchend", (e) => {
+      if (!ok) return; ok = false; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+      const open = $("#drawer").classList.contains("open");
+      if (dx > 0 && !open && x0 > 24) openDrawer(); else if (dx < 0 && open) closeDrawer();
+    }, { passive: true });
+  })();
   $("#menub").onclick = openDrawer; $("#dbk").onclick = closeDrawer;
   $("#dnew").onclick = () => { newChat(); closeSettings && closeSettings(); };
   $("#hnewc").onclick = $("#dnew").onclick; $("#hnew").onclick = () => newChat();
@@ -771,6 +832,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   $("#in").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(hover:hover)").matches) { e.preventDefault(); send($("#in").value); } });
   $("#send").onclick = () => { if (S.busy) { S.abort && S.abort.abort(); } else send($("#in").value); };
 
+  if (window.visualViewport) { const vv = window.visualViewport, fit = () => { document.documentElement.style.setProperty("--vvh", vv.height + "px"); if (document.activeElement === $("#in")) window.scrollTo(0, 0); }; vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); fit(); }
   if (window.visualViewport) { window.visualViewport.addEventListener("resize", () => { if (document.activeElement === $("#in")) { setTimeout(() => { $("#in").scrollIntoView({ block: "end" }); log.scrollTop = log.scrollHeight; }, 50); } }); }
 
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
