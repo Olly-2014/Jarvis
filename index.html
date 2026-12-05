@@ -218,6 +218,7 @@ html[data-skin="claude"] .inbar .b{font-size:0;width:44px;height:44px;min-height
 html[data-skin="claude"] #plusm{left:14px;bottom:calc(78px + env(safe-area-inset-bottom))}
 html[data-skin="claude"] #pend{padding:0 16px 4px}
 html[data-skin="claude"] .th{width:72px;height:72px}
+.stopnote{margin-top:8px;font-size:14px;font-style:italic;color:var(--mut)}
 .m p{margin:0 0 .75em}.m p:last-child{margin-bottom:0}
 .panel .m ul,.panel .m ol,.m ul,.m ol{margin:.2em 0 .8em;padding:0 0 0 1.4em;font-size:inherit}.m li{margin:.3em 0}
 .m .hd{font-weight:650;margin:.9em 0 .4em;font-size:1.06em}
@@ -615,7 +616,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "05.12 · 12.10";
+  const BUILD = "05.12 · 12.20";
   const sbody = $("#sbody");
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
   function paintSettings() {
@@ -819,7 +820,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   function renderAll() {
     log.innerHTML = ""; if (!S.hist.length) log.innerHTML = '<div class="empty" id="empty">Accedi, salva la tua chiave NVIDIA nelle impostazioni e scrivimi.</div>';
-    S.hist.forEach((m) => addMsg(m.role === "user" ? "user" : "ai", m.content + (m.img ? "  📷×" + m.img : ""))); $("#tMsg").textContent = S.hist.length;
+    S.hist.forEach((m) => { const t = addMsg(m.role === "user" ? "user" : "ai", m.content + (m.img ? "  📷×" + m.img : "")); if (m.stopped) t.insertAdjacentHTML("beforeend", '<div class="stopnote">Risposta interrotta dall\u2019utente</div>'); }); $("#tMsg").textContent = S.hist.length;
   }
   function busy(v) { S.busy = v; $("#app").classList.toggle("busy", v); $("#cap").textContent = v ? "J.A.R.V.I.S. STA ELABORANDO…" : "J.A.R.V.I.S. È IN ATTESA"; const b = $("#send"); b.textContent = v ? "Stop" : "Invia"; b.classList.toggle("stop", v); }
   async function send(text) {
@@ -854,7 +855,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       if (!acc.trim()) throw new Error("Risposta vuota dal modello.");
       track(mdl, inCh, acc.length, true); S.hist.push({ role: "assistant", content: acc }); $("#tLat").textContent = ((performance.now() - t0) / 1000).toFixed(1).replace(".", ",") + " s"; $("#sNet").textContent = "ok"; $("#sNet").className = "ok";
     } catch (e) {
-      if (e.name === "AbortError") { if (acc) track(mdl, inCh, acc.length, true); if (acc) S.hist.push({ role: "assistant", content: acc }); else S.hist.pop(); }
+      if (e.name === "AbortError") { if (acc) { track(mdl, inCh, acc.length, true); S.hist.push({ role: "assistant", content: acc, stopped: 1 }); out.insertAdjacentHTML("beforeend", '<div class="stopnote">Risposta interrotta dall\u2019utente</div>'); } else { S.hist.pop(); out.innerHTML = '<div class="stopnote">Risposta interrotta dall\u2019utente</div>'; } }
       else { track(mdl, inCh, 0, false); S.hist.pop(); out.parentNode.classList.add("err"); out.textContent = e.message || "Errore di rete."; $("#sNet").textContent = "errore"; $("#sNet").className = "bad"; }
     } finally { busy(false); $("#tMsg").textContent = S.hist.length; touchChat(); sync(); }
   }
