@@ -153,10 +153,7 @@ html[data-skin="claude"] .hbtn{display:inline-block;border-radius:999px;letter-s
       <select id="skin" class="field"><option value="claude">Claude</option><option value="hud">HUD sci-fi</option></select>
       <label class="l" for="model">Modello</label>
       <select id="model" class="field">
-        <option value="meta/llama-3.3-70b-instruct">Llama 3.3 70B</option>
-        <option value="meta/llama-3.1-405b-instruct">Llama 3.1 405B</option>
-        <option value="nvidia/llama-3.1-nemotron-70b-instruct">Nemotron 70B</option>
-        <option value="mistralai/mixtral-8x22b-instruct-v0.1">Mixtral 8x22B</option>
+        <option value="nvidia/llama-3.3-nemotron-super-49b-v1.5">Nemotron Super 49B</option>
         <option value="custom">Altro (scrivi il nome)…</option>
       </select>
       <input id="modelc" class="field" placeholder="es. meta/llama-3.1-70b-instruct" style="display:none">
@@ -253,7 +250,7 @@ html[data-skin="claude"] .hbtn{display:inline-block;border-radius:999px;letter-s
   const $ = (s) => document.querySelector(s);
   const LS = "jarvis.nvidia.v1";
   const S = { session: null, hist: [], hasKey: false, busy: false, files: [], msgs: 0, abort: null, mode: "in" };
-  const prefs = { model: "meta/llama-3.3-70b-instruct", temp: 40, skin: "claude" };
+  const prefs = { model: "nvidia/llama-3.3-nemotron-super-49b-v1.5", temp: 40, skin: "claude" };
 
   // ---------- utilità
   const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -314,7 +311,7 @@ html[data-skin="claude"] .hbtn{display:inline-block;border-radius:999px;letter-s
     $("#saveKey").textContent = S.hasKey ? "Sostituisci chiave" : "Salva chiave";
   }
   async function loadAccountData() {
-    try { paintKey(await api("/rest/v1/rpc/key_status", { method: "POST", body: {} })); } catch (e) { $("#kinfo").textContent = "Impossibile leggere lo stato della chiave: " + e.message; }
+    try { paintKey(await api("/rest/v1/rpc/key_status", { method: "POST", body: {} })); if (S.hasKey) loadModels(); } catch (e) { $("#kinfo").textContent = "Impossibile leggere lo stato della chiave: " + e.message; }
     try {
       const rows = await api("/rest/v1/jarvis_state?select=chat,settings&limit=1");
       if (rows && rows[0]) {
@@ -338,7 +335,7 @@ html[data-skin="claude"] .hbtn{display:inline-block;border-radius:999px;letter-s
     if (!/^nvapi-[\w-]{20,}$/.test(k)) { $("#kinfo").textContent = "La chiave deve iniziare con nvapi-. Copiala da build.nvidia.com."; return; }
     try {
       await api("/rest/v1/rpc/save_key", { method: "POST", body: { k: k } });
-      $("#key").value = ""; $("#kinfo").textContent = "Chiave salvata sul tuo account."; paintKey(await api("/rest/v1/rpc/key_status", { method: "POST", body: {} }));
+      $("#key").value = ""; $("#kinfo").textContent = "Chiave salvata sul tuo account."; paintKey(await api("/rest/v1/rpc/key_status", { method: "POST", body: {} })); loadModels();
     } catch (e) { $("#kinfo").textContent = "Salvataggio non riuscito: " + e.message; }
   };
   $("#delKey").onclick = async () => {
@@ -369,6 +366,23 @@ html[data-skin="claude"] .hbtn{display:inline-block;border-radius:999px;letter-s
   $("#pw").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#go").click(); });
   async function doLogout() { try { const t = S.session && S.session.access_token; if (t) await fetch(SB + "/auth/v1/logout", { method: "POST", headers: { apikey: ANON, Authorization: "Bearer " + t } }); } catch (e) {} setSession(null); S.hist = []; try { localStorage.removeItem(LS + ".h"); } catch (e) {} renderAll(); $("#tSync").textContent = "—"; }
   $("#logout").onclick = doLogout;
+
+  // ---------- elenco modelli (dall'account NVIDIA)
+  const BAD = /embed|rerank|retriev|guard|safety|parse|clip|vila|vision|ocr|tts|asr|riva|reward|detect|diffusion|stable|sdxl|flux|nemoretriever|-vl|image|audio|speech|translate|bge|nv-/i;
+  const PREF = [/nemotron-super/i, /nemotron-ultra/i, /llama-3\.3-70b/i, /deepseek/i, /qwen/i, /llama-3\.1-70b/i, /mistral/i];
+  async function loadModels() {
+    try {
+      const t = await token(); if (!t) return;
+      const r = await fetch(SB + "/functions/v1/chat", { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + t }, body: JSON.stringify({ action: "models" }) });
+      if (!r.ok) return; const ids = ((await r.json()).models || []).filter((x) => !BAD.test(x)).sort();
+      if (!ids.length) return;
+      const sel = $("#model"); sel.innerHTML = "";
+      ids.forEach((id) => { const o = document.createElement("option"); o.value = id; o.textContent = id; sel.appendChild(o); });
+      const c = document.createElement("option"); c.value = "custom"; c.textContent = "Altro (scrivi il nome)…"; sel.appendChild(c);
+      if (!ids.includes(prefs.model)) { let pick = null; for (const re of PREF) { pick = ids.find((x) => re.test(x)); if (pick) break; } prefs.model = pick || ids[0]; sv(LS + ".p", prefs); }
+      paintPrefs(); $("#tv").textContent = (prefs.temp / 100).toFixed(2).replace(".", ",");
+    } catch (e) {}
+  }
 
   // ---------- preferenze
   function paintPrefs() {
