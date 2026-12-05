@@ -337,12 +337,12 @@ html[data-skin="claude"] .hbtn{display:inline-block;border-radius:999px;letter-s
     const k = $("#key").value.trim();
     if (!/^nvapi-[\w-]{20,}$/.test(k)) { $("#kinfo").textContent = "La chiave deve iniziare con nvapi-. Copiala da build.nvidia.com."; return; }
     try {
-      await api("/rest/v1/api_keys?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: { user_id: S.session.user.id, nvidia_key: k, updated_at: new Date().toISOString() } });
+      await api("/rest/v1/rpc/save_key", { method: "POST", body: { k: k } });
       $("#key").value = ""; $("#kinfo").textContent = "Chiave salvata sul tuo account."; paintKey(await api("/rest/v1/rpc/key_status", { method: "POST", body: {} }));
     } catch (e) { $("#kinfo").textContent = "Salvataggio non riuscito: " + e.message; }
   };
   $("#delKey").onclick = async () => {
-    try { await api("/rest/v1/api_keys?user_id=eq." + S.session.user.id, { method: "DELETE" }); paintKey({ has_key: false }); $("#kinfo").textContent = "Chiave eliminata."; } catch (e) { $("#kinfo").textContent = "Errore: " + e.message; }
+    try { await api("/rest/v1/rpc/delete_key", { method: "POST", body: {} }); paintKey({ has_key: false }); $("#kinfo").textContent = "Chiave eliminata."; } catch (e) { $("#kinfo").textContent = "Errore: " + e.message; }
   };
 
   // ---------- login
