@@ -67,7 +67,7 @@ label.l{display:block;margin-top:8px;font-size:10px;letter-spacing:.22em;color:v
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}
 .core .cap{font-size:11px;letter-spacing:.3em;color:var(--cy);text-align:center}
-.chatp{flex:1;display:flex;flex-direction:column;min-height:0;padding:0}
+.chatp{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;padding:0}
 .chatp h2{padding:10px 12px 0}
 #log{flex:1;overflow-y:auto;padding:4px 14px 10px;min-height:260px;max-height:calc(100dvh - 330px);overscroll-behavior:contain}
 .m{margin:0 0 10px}
@@ -85,7 +85,7 @@ label.l{display:block;margin-top:8px;font-size:10px;letter-spacing:.22em;color:v
 .inbar .b:hover{background:rgba(88,224,255,.3)}
 .inbar .b.stop{border-color:#ff8a98;color:#ffc0c8}
 /* login */
-#auth{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:16px;background:rgba(3,8,40,.82);backdrop-filter:blur(4px)}
+#auth{position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:16px;background:rgba(3,8,40,.82);backdrop-filter:blur(4px)}
 #auth.open{display:grid}
 #auth .panel{width:min(400px,100%);padding:18px}
 #auth .tabs{display:flex;gap:8px;margin-bottom:6px}
@@ -148,28 +148,126 @@ body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
   .panel li{margin:6px 0}
 }
 .inbar{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+/* ===== cronologia chat ===== */
+.hbtn2{display:none;width:38px;height:38px;border:0;background:transparent;color:var(--ink);border-radius:12px;cursor:pointer;place-items:center;flex:none}
+.hbtn2 svg,.rbtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hbtn2:active{background:var(--chip)}
+.citem{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:none;border:0;color:inherit;padding:8px 6px;cursor:pointer}
+.citem .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.citem .x{background:none;border:0;color:var(--mut);cursor:pointer;padding:2px 6px;font-size:12px;opacity:.7;flex:none}
+.citem .x.sure{color:var(--bad);opacity:1}
+.cnone{color:var(--mut);padding:6px;font-size:12px}
+#hlist{margin-top:6px;max-height:260px;overflow:auto}
+#hlist .citem{font-size:12px;border-left:2px solid transparent}
+#hlist .citem.on{border-left-color:var(--cy);background:rgba(88,224,255,.12)}
+#drawer,#dbk{display:none}
+html[data-skin="claude"] .hist-panel{display:none}
+html[data-skin="claude"] .hbtn2{display:grid}
+html[data-skin="claude"] header h1{flex:1}
+html[data-skin="claude"] #hset{display:none}
+html[data-skin="claude"] body.sheet #hset{display:inline-block}
+html[data-skin="claude"] #drawer{display:flex;position:fixed;z-index:40;left:0;top:0;bottom:0;width:min(86vw,360px);flex-direction:column;background:var(--bg1);border-right:1px solid var(--line);padding:calc(18px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));transform:translateX(-102%);transition:transform .24s ease;box-shadow:0 0 40px rgba(0,0,0,.25)}
+html[data-skin="claude"] #drawer.open{transform:none}
+html[data-skin="claude"] #dbk{display:block;position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .24s}
+html[data-skin="claude"] #dbk.open{opacity:1;pointer-events:auto}
+.dtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.dlogo{font:700 28px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:.02em;color:var(--ink)}
+.rbtn{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.rbtn.light{background:var(--ink);color:var(--bg1);border-color:var(--ink)}
+.dtop .rbtn{width:46px;height:46px}
+.dh{font-size:14px;font-weight:600;color:var(--mut);margin:12px 4px 6px}
+#dlist{flex:1;overflow-y:auto;margin:0 -6px;padding-bottom:70px}
+#dlist .citem{font-size:17px;padding:13px 10px;border-radius:12px}
+#dlist .citem.on{background:var(--chip)}
+.dbot{position:absolute;left:18px;right:18px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}
+.dbot .rbtn{pointer-events:auto;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#dsearch{margin:0 0 6px}
+@media (min-width:1000px){
+  html[data-skin="claude"] #drawer{transform:none;box-shadow:none}
+  html[data-skin="claude"] #dbk{display:none}
+  html[data-skin="claude"] .menubtn{display:none}
+  html[data-skin="claude"] body{padding-left:360px}
+}
+/* ===== impostazioni stile Claude ===== */
+html[data-skin="claude"] .col{display:contents}
+html[data-skin="claude"] .col .panel:not(.chatp){display:none}
+html[data-skin="claude"] .col .panel.pg-open{display:block;position:fixed;inset:0;z-index:70;overflow-y:auto;border-radius:0;border:0;box-shadow:none;background:var(--bg1);padding:calc(86px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+html[data-skin="claude"] .panel.pg-open h2{display:none}
+html[data-skin="claude"] .panel.pg-open>*{max-width:640px;margin-left:auto;margin-right:auto}
+html[data-skin="claude"] #hlist{max-height:none}
+html[data-skin="claude"] #hlist .citem{font-size:17px;padding:13px 10px;border-radius:12px}
+html[data-skin="claude"] #hlist .citem.on{background:var(--chip);border-left-color:transparent}
+#sset,#pghead{display:none}
+html[data-skin="claude"] #sset{display:block;position:fixed;inset:0;z-index:65;background:var(--bg1);overflow-y:auto;transform:translateY(102%);transition:transform .28s ease;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+html[data-skin="claude"] #sset.open{transform:none}
+html[data-skin="claude"] #pghead{position:fixed;z-index:72;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 8px calc(16px + env(safe-area-inset-left));align-items:center;justify-content:space-between;background:var(--bg1)}
+html[data-skin="claude"] #pghead.open{display:flex}
+.sbar{display:flex;align-items:center;justify-content:space-between;max-width:640px;margin:0 auto 18px}
+.stit{font-size:19px;font-weight:600;color:var(--ink);text-align:center}
+.sbar .rbtn,#pghead .rbtn{width:46px;height:46px}
+.sbody{max-width:640px;margin:0 auto}
+.sacc{display:flex;align-items:center;gap:14px;width:100%;background:var(--panel);border:0;border-radius:24px;padding:16px;color:var(--ink);text-align:left;cursor:pointer;margin-bottom:18px}
+.sav{width:56px;height:56px;border-radius:50%;background:var(--cy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px;flex:none}
+.sacc .n{font-size:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sacc .m{color:var(--mut);font-size:15px}
+.sacc .tx{flex:1;min-width:0}
+.sgrp{background:var(--panel);border-radius:24px;margin-bottom:18px;overflow:hidden}
+.srow{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;color:var(--ink);padding:0 16px;height:62px;cursor:pointer;text-align:left;font-size:18px}
+.srow .ic{width:26px;height:26px;flex:none;display:grid;place-items:center}
+.srow .ic svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.srow .lb{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .vl{color:var(--mut);font-size:16px;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .cv{width:18px;height:18px;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.srow+.srow{position:relative}
+.srow+.srow::before{content:"";position:absolute;top:0;left:56px;right:0;height:1px;background:var(--line)}
+.ubar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:2px 0 10px}.ubar i{display:block;height:100%;width:0;background:var(--cy);transition:width .3s}
+.plus{display:none;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;padding:0;place-items:center}
+.plus svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.inbar{align-items:flex-end}
+html[data-skin="claude"] .plus{display:grid}
+#plusm{display:none;position:absolute;left:12px;bottom:76px;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 8px 28px rgba(0,0,0,.28);min-width:220px}
+#plusm.open{display:block}
+#plusm button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--ink);font-size:16px;padding:12px;border-radius:12px;cursor:pointer;text-align:left}
+#plusm button:active{background:var(--chip)}
+#plusm svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
+#pend{display:flex;gap:8px;flex-wrap:wrap;padding:0 12px}
+#pend:empty{display:none}
+.th{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th b{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:15px;line-height:22px;text-align:center;cursor:pointer}
+.m .txt .uimg{display:block;max-width:180px;max-height:180px;border-radius:12px;margin:4px 6px 4px 0;display:inline-block}
+.srow.red{color:var(--bad)}
+@media (min-width:1000px){html[data-skin="claude"] #sset{left:360px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
+    <button class="hbtn2 menubtn" id="menub" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
     <h1>J.A.R.V.I.S.</h1>
     <span class="sub">TERMINALE AI — CHIAVE NVIDIA — ACCOUNT CLOUD</span>
     <button class="hbtn" id="hset">Impostazioni</button>
+    <button class="hbtn2 newbtn" id="hnewc" aria-label="Nuova chat"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17l-1 3zM14 7l3 3"/></svg></button>
     <span class="pill"><i class="dot" id="dot"></i><span id="hstat">offline</span></span>
   </header>
 
   <div class="col left">
-    <div class="panel"><h2>STATO SISTEMA</h2>
+    <div class="panel" id="pg-status" data-t="Stato sistema"><h2>STATO SISTEMA</h2>
       <div class="kv"><span>Interfaccia</span><span>HUD · v2</span></div>
       <div class="kv"><span>Accesso</span><span id="sAcc" class="bad">non effettuato</span></div>
       <div class="kv"><span>Chiave NVIDIA</span><span id="sKey" class="bad">assente</span></div>
       <div class="kv"><span>Connessione</span><span id="sNet">in attesa</span></div>
     </div>
-    <div class="panel"><h2>SISTEMA AI</h2>
-      <label class="l" for="skin">Grafica</label>
+    <div class="panel hist-panel" id="pg-hist" data-t="Chat"><h2>CRONOLOGIA</h2>
+      <button class="btn" id="hnew" style="margin-top:0">+ Nuova chat</button>
+      <div id="hlist"></div>
+    </div>
+    <div class="panel" id="pg-skin" data-t="Grafica"><h2>GRAFICA</h2>
+      <label class="l" for="skin">Aspetto dell'app</label>
       <select id="skin" class="field"><option value="claude">Claude</option><option value="hud">HUD sci-fi</option></select>
+    </div>
+    <div class="panel" id="pg-model" data-t="Modello"><h2>MODELLO AI</h2>
       <label class="l" for="model">Modello</label>
       <select id="model" class="field">
         <option value="nvidia/llama-3.3-nemotron-super-49b-v1.5">Nemotron Super 49B</option>
@@ -179,7 +277,7 @@ body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
       <label class="l" for="temp">Creatività <span id="tv">0,4</span></label>
       <input id="temp" type="range" min="0" max="100" value="40" style="width:100%">
     </div>
-    <div class="panel"><h2>COMANDI</h2>
+    <div class="panel" id="pg-cmd" data-t="Comandi"><h2>COMANDI</h2>
       <ul>
         <li><b>Invio</b> — invia il messaggio</li>
         <li><b>/nuova</b> — nuova conversazione</li>
@@ -208,7 +306,11 @@ body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
     </div>
     <div class="panel chatp"><h2>CHAT CON JARVIS</h2>
       <div id="log"><div class="empty" id="empty">Accedi, salva la tua chiave NVIDIA nelle impostazioni e scrivimi.</div></div>
+      <div id="pend"></div>
+      <div id="plusm"><button id="pImg"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg>Foto o immagine</button><button id="pCam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Scatta foto</button><button id="pTxt"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>File di testo</button></div>
+      <input type="file" id="imgin" accept="image/*" multiple style="display:none"><input type="file" id="camin" accept="image/*" capture="environment" style="display:none">
       <div class="inbar">
+        <button class="plus" id="plus" aria-label="Allega" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
         <textarea id="in" rows="1" placeholder="Scrivi un messaggio…" enterkeyhint="send"></textarea>
         <button class="b" id="send">Invia</button>
       </div>
@@ -216,7 +318,7 @@ body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
   </div>
 
   <div class="col right">
-    <div class="panel"><h2>ACCOUNT</h2>
+    <div class="panel" id="pg-acc" data-t="Account"><h2>ACCOUNT</h2>
       <div class="kv"><span>Utente</span><span id="aEmail">—</span></div>
       <label class="l" for="key">Chiave API NVIDIA</label>
       <input id="key" class="field" type="password" placeholder="nvapi-…" autocomplete="off" spellcheck="false">
@@ -226,20 +328,32 @@ body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
       <button class="btn" id="login">Accedi / Registrati</button>
       <button class="btn warn" id="logout" style="display:none">Esci</button>
     </div>
-    <div class="panel"><h2>TELEMETRIA</h2>
+    <div class="panel" id="pg-use" data-t="Utilizzo"><h2>UTILIZZO</h2>
+      <div class="kv"><span>Richieste oggi</span><span id="uToday">0</span></div>
+      <div class="kv"><span>Ultimo minuto</span><span id="uMin">0 / 40</span></div>
+      <div class="ubar"><i id="uBar"></i></div>
+      <div class="kv"><span>Ultimi 7 giorni</span><span id="uWeek">0</span></div>
+      <div class="kv"><span>Totale</span><span id="uTot">0</span></div>
+      <div class="kv"><span>Token (stima)</span><span id="uTok">0</span></div>
+      <div class="kv"><span>Errori</span><span id="uErr">0</span></div>
+      <div class="kv"><span>Modello più usato</span><span id="uMod">—</span></div>
+      <p class="note">Conteggio fatto da Jarvis su questo dispositivo: NVIDIA non offre un contatore d'uso via API. Il piano gratuito ha circa 40 richieste al minuto; i token sono una stima. Per i dati ufficiali guarda build.nvidia.com.</p>
+      <button class="btn warn" id="uReset">Azzera conteggio</button>
+    </div>
+    <div class="panel" id="pg-tel" data-t="Telemetria"><h2>TELEMETRIA</h2>
       <div class="kv"><span>Tempo sessione</span><span id="tSes">00:00:00</span></div>
       <div class="kv"><span>Messaggi</span><span id="tMsg">0</span></div>
       <div class="kv"><span>Primo token</span><span id="tTtf">—</span></div>
       <div class="kv"><span>Ultima risposta</span><span id="tLat">—</span></div>
       <div class="kv"><span>Sincronizzazione</span><span id="tSync">—</span></div>
     </div>
-    <div class="panel"><h2>FILE</h2>
+    <div class="panel" id="pg-file" data-t="File"><h2>FILE</h2>
       <p class="note" style="margin-top:0">Scegli file di testo: restano nel browser e li passo al modello come contesto solo mentre sono caricati.</p>
       <ul id="flist"></ul>
       <button class="btn" id="fadd">Carica file…</button>
       <input type="file" id="finput" multiple accept=".txt,.md,.csv,.json,.html,.js,.py,.css,.xml,.log,.yaml,.yml,text/*" style="display:none">
     </div>
-    <div class="panel"><h2>CONSIGLI</h2>
+    <div class="panel" id="pg-tips" data-t="Informazioni"><h2>CONSIGLI</h2>
       <ul>
         <li>Per risposte più precise, scrivi domande complete.</li>
         <li>Il modello può sbagliare: verifica i dati importanti.</li>
@@ -248,6 +362,17 @@ body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
     </div>
   </div>
 </div>
+
+<div id="sset" aria-hidden="true"><div class="sbar"><button class="rbtn" id="sclose" aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="stit">Impostazioni</div><button class="rbtn" id="sinfo" aria-label="Informazioni"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button></div><div class="sbody" id="sbody"></div></div>
+<div id="pghead"><button class="rbtn" id="pgback" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><div class="stit" id="pgtit"></div><span style="width:46px"></span></div>
+<div id="dbk"></div>
+<aside id="drawer" aria-label="Chat">
+  <div class="dtop"><div class="dlogo">JARVIS</div><button class="rbtn" id="dsb" aria-label="Cerca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></div>
+  <input id="dsearch" class="field" placeholder="Cerca nelle chat" style="display:none">
+  <div class="dh">Recenti</div>
+  <div id="dlist"></div>
+  <div class="dbot"><button class="rbtn" id="dgear" aria-label="Impostazioni"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="rbtn light" id="dnew" aria-label="Nuova chat"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17l-1 3zM14 7l3 3"/></svg></button></div>
+</aside>
 
 <div id="auth"><div class="panel">
   <h2>ACCESSO ACCOUNT</h2>
@@ -269,7 +394,7 @@ body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
   const ANON = "sb_publishable_3USd8ibN4PpRZ0tvzyzFvg_s5zk6B56";
   const $ = (s) => document.querySelector(s);
   const LS = "jarvis.nvidia.v1";
-  const S = { session: null, hist: [], hasKey: false, busy: false, files: [], msgs: 0, abort: null, mode: "in" };
+  const S = { session: null, hist: [], chats: [], cur: null, hasKey: false, busy: false, files: [], msgs: 0, abort: null, mode: "in" };
   const prefs = { model: "nvidia/llama-3.3-nemotron-super-49b-v1.5", temp: 40, skin: "claude" };
 
   // ---------- utilità
@@ -314,6 +439,127 @@ body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
     const tx = await r.text(); return tx ? JSON.parse(tx) : null;
   }
 
+  // ---------- chat multiple (cronologia)
+  const uid = () => "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const curChat = () => S.chats.find((c) => c.id === S.cur);
+  function setCur(c) { S.cur = c.id; S.hist = c.msgs; }
+  function persistLocal() { sv(LS + ".c", { cur: S.cur, chats: S.chats.filter((c) => c.msgs.length || c.id === S.cur).slice(0, 60) }); }
+  function newChat(silent) {
+    const c0 = curChat();
+    if (c0 && !c0.msgs.length) { if (!silent) { renderAll(); closeDrawer(); } return; }
+    const c = { id: uid(), title: "", updated: Date.now(), msgs: [] }; S.chats.unshift(c); setCur(c);
+    if (!silent) { renderAll(); closeDrawer(); } paintList(); persistLocal();
+  }
+  function openChat(id) {
+    if (S.busy) return; const c = S.chats.find((x) => x.id === id); if (!c) return;
+    const c0 = curChat(); if (c0 && !c0.msgs.length && c0.id !== id) S.chats = S.chats.filter((x) => x.id !== c0.id);
+    setCur(c); renderAll(); paintList(); persistLocal(); closeDrawer();
+  }
+  function deleteChat(id) {
+    if (S.busy) return; S.chats = S.chats.filter((c) => c.id !== id);
+    if (S.cur === id) { S.cur = null; if (S.chats.length) { setCur(S.chats[0]); } else { newChat(true); } renderAll(); }
+    paintList(); sync();
+  }
+  function touchChat() { const c = curChat(); if (!c || !c.msgs.length) return; c.updated = Date.now(); if (!c.title) { const f = c.msgs.find((m) => m.role === "user"); c.title = (f ? f.content : "Chat").replace(/\s+/g, " ").slice(0, 48); } S.chats.sort((a, b) => b.updated - a.updated); }
+  function mergeRemote(arr) {
+    if (!Array.isArray(arr) || !arr.length) return;
+    if (arr[0] && arr[0].role) arr = [{ id: "legacy", title: ((arr.find((m) => m.role === "user") || {}).content || "Chat").slice(0, 48), updated: 1, msgs: arr }];
+    arr.forEach((r) => { if (!r || !Array.isArray(r.msgs)) return; const l = S.chats.find((c) => c.id === r.id); if (!l) S.chats.push({ id: r.id, title: r.title || "", updated: r.updated || 0, msgs: r.msgs }); else if ((r.updated || 0) > (l.updated || 0) && l.id !== S.cur) { l.msgs = r.msgs; l.title = r.title; l.updated = r.updated; } });
+    S.chats.sort((a, b) => b.updated - a.updated); const c = curChat(); if (c) S.hist = c.msgs;
+  }
+  let searchQ = "";
+  function listHtml(into, q) {
+    into.innerHTML = ""; const items = S.chats.filter((c) => c.msgs.length && (!q || (c.title + " " + c.msgs.map((m) => m.content).join(" ")).toLowerCase().includes(q)));
+    if (!items.length) { const d = document.createElement("div"); d.className = "cnone"; d.textContent = q ? "Nessun risultato." : "Nessuna chat salvata."; into.appendChild(d); return; }
+    items.forEach((c) => {
+      const b = document.createElement("div"); b.className = "citem" + (c.id === S.cur ? " on" : ""); b.setAttribute("role", "button"); b.tabIndex = 0;
+      const t = document.createElement("span"); t.className = "t"; t.textContent = c.title || "Chat"; const x = document.createElement("button"); x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label", "Elimina chat");
+      x.onclick = (e) => { e.stopPropagation(); if (x.classList.contains("sure")) deleteChat(c.id); else { x.classList.add("sure"); x.textContent = "Elimina?"; setTimeout(() => { x.classList.remove("sure"); x.textContent = "✕"; }, 2500); } };
+      b.onclick = () => openChat(c.id); b.onkeydown = (e) => { if (e.key === "Enter") openChat(c.id); };
+      b.appendChild(t); b.appendChild(x); into.appendChild(b);
+    });
+  }
+  function paintList() { listHtml($("#dlist"), searchQ); listHtml($("#hlist"), ""); }
+  function openDrawer() { $("#drawer").classList.add("open"); $("#dbk").classList.add("open"); paintList(); }
+  function closeDrawer() { $("#drawer").classList.remove("open"); $("#dbk").classList.remove("open"); }
+  $("#menub").onclick = openDrawer; $("#dbk").onclick = closeDrawer;
+  $("#dnew").onclick = () => { newChat(); closeSettings && closeSettings(); };
+  $("#hnewc").onclick = $("#dnew").onclick; $("#hnew").onclick = () => newChat();
+  $("#dsb").onclick = () => { const i = $("#dsearch"), on = i.style.display === "none"; i.style.display = on ? "" : "none"; if (on) i.focus(); else { i.value = ""; searchQ = ""; paintList(); } };
+  $("#dsearch").oninput = (e) => { searchQ = e.target.value.trim().toLowerCase(); paintList(); };
+
+  // ---------- impostazioni (stile Claude)
+  const IC = {
+    person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+    chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+    pal: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-.6-1.2.1-2.5 1.6-2.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/>',
+    doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>',
+    gauge: '<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    chat: '<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',
+    term: '<path d="M4 17l6-5-6-5M12 19h8"/>',
+    out: '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>'
+  };
+  // ---------- utilizzo (conteggio locale)
+  const UK = "jarvis.nvidia.v1.u";
+  const U = Object.assign({ days: {}, models: {}, recent: [], tot: 0, tok: 0, err: 0 }, ld(UK) || {});
+  const dkey = () => new Date().toISOString().slice(0, 10);
+  const usageToday = () => (U.days[dkey()] || { r: 0 }).r;
+  function track(model, inChars, outChars, ok) {
+    const k = dkey(), d = U.days[k] || (U.days[k] = { r: 0, t: 0, e: 0 });
+    d.r++; U.tot++; if (ok) { const t = Math.ceil((inChars + outChars) / 4); d.t += t; U.tok += t; U.models[model] = (U.models[model] || 0) + 1; } else { d.e++; U.err++; }
+    U.recent.push(Date.now()); U.recent = U.recent.filter((x) => Date.now() - x < 60000);
+    const ks = Object.keys(U.days).sort(); while (ks.length > 45) delete U.days[ks.shift()];
+    sv(UK, U); paintUsage();
+  }
+  function paintUsage() {
+    const n = Date.now(); U.recent = U.recent.filter((x) => n - x < 60000);
+    const wk = Object.keys(U.days).sort().slice(-7).reduce((a, k) => a + U.days[k].r, 0);
+    const top = Object.keys(U.models).sort((a, b) => U.models[b] - U.models[a])[0];
+    const f = (x) => x.toLocaleString("it-IT");
+    $("#uToday").textContent = f(usageToday()); $("#uMin").textContent = U.recent.length + " / 40";
+    $("#uBar").style.width = Math.min(100, U.recent.length / 40 * 100) + "%";
+    $("#uWeek").textContent = f(wk); $("#uTot").textContent = f(U.tot); $("#uTok").textContent = "~" + f(U.tok);
+    $("#uErr").textContent = f(U.err); $("#uMod").textContent = top ? top.split("/").pop() : "—";
+  }
+  $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
+  paintUsage();
+  const sbody = $("#sbody");
+  function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
+  function paintSettings() {
+    const em = S.session && S.session.user && S.session.user.email;
+    const rows1 = [
+      ["person", "Account", em || "non effettuato", "pg-acc"],
+      ["key", "Chiave NVIDIA", S.hasKey ? $("#sKey").textContent.replace("salvata ", "") : "assente", "pg-acc"],
+      ["chip", "Modello", shortModel(), "pg-model"],
+      ["pal", "Grafica", prefs.skin === "hud" ? "HUD sci-fi" : "Claude", "pg-skin"],
+      ["chat", "Chat salvate", String(S.chats.filter((c) => c.msgs.length).length), "pg-hist"]
+    ];
+    const rows2 = [
+      ["gauge", "Utilizzo", String(usageToday()), "pg-use"],
+      ["doc", "File", S.files.length ? String(S.files.length) : "", "pg-file"],
+      ["clock", "Telemetria", "", "pg-tel"],
+      ["term", "Comandi", "", "pg-cmd"]
+    ];
+    const row = (r) => '<button class="srow" data-pg="' + r[3] + '"><span class="ic"><svg viewBox="0 0 24 24">' + IC[r[0]] + '</svg></span><span class="lb">' + r[1] + '</span><span class="vl">' + esc(r[2]) + '</span><svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>';
+    sbody.innerHTML =
+      '<button class="sacc" data-pg="pg-acc"><span class="sav">' + esc((em || "J")[0].toUpperCase()) + '</span><span class="tx"><div class="n">' + esc(em || "Non hai effettuato l\u2019accesso") + '</div><div class="m">' + (S.hasKey ? "Chiave NVIDIA salvata" : "Personale") + '</div></span><svg class="cv" viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round"><path d="M9 6l6 6-6 6"/></svg></button>' +
+      '<div class="sgrp">' + rows1.map(row).join("") + '</div><div class="sgrp">' + rows2.map(row).join("") + '</div>' +
+      (S.session ? '<div class="sgrp"><button class="srow red" id="sout"><span class="ic"><svg viewBox="0 0 24 24">' + IC.out + '</svg></span><span class="lb">Esci</span></button></div>' : '');
+    sbody.querySelectorAll("[data-pg]").forEach((b) => (b.onclick = () => openPage(b.dataset.pg)));
+    const o = $("#sout"); if (o) o.onclick = () => { closeSettings(); doLogout(); };
+  }
+  function openSettings() { closeDrawer(); paintSettings(); const e = $("#sset"); e.classList.add("open"); e.scrollTop = 0; e.setAttribute("aria-hidden", "false"); }
+  function closeSettings() { closePage(); $("#sset").classList.remove("open"); $("#sset").setAttribute("aria-hidden", "true"); }
+  function openPage(id) { closePage(); const p = document.getElementById(id); if (!p) return; p.classList.add("pg-open"); p.scrollTop = 0; $("#pgtit").textContent = p.dataset.t || ""; $("#pghead").classList.add("open"); }
+  function closePage() { document.querySelectorAll(".panel.pg-open").forEach((p) => p.classList.remove("pg-open")); $("#pghead").classList.remove("open"); if ($("#sset").classList.contains("open")) paintSettings(); }
+  $("#sclose").onclick = closeSettings; $("#pgback").onclick = closePage;
+  $("#sinfo").onclick = () => openPage("pg-tips");
+  $("#dgear").onclick = openSettings;
+  $("#hset").onclick = openSettings;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if ($("#pghead").classList.contains("open")) closePage(); else closeSettings(); } });
+
   // ---------- account
   function paintAccount() {
     const on = !!S.session;
@@ -335,7 +581,7 @@ body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
     try {
       const rows = await api("/rest/v1/jarvis_state?select=chat,settings&limit=1");
       if (rows && rows[0]) {
-        if (Array.isArray(rows[0].chat) && rows[0].chat.length && !S.hist.length) { S.hist = rows[0].chat; renderAll(); }
+        mergeRemote(rows[0].chat); persistLocal(); paintList();
         const st = rows[0].settings || {}; if (st.model) { prefs.model = st.model; } if (typeof st.temp === "number") prefs.temp = st.temp; if (st.skin) prefs.skin = st.skin; if (st.manual) prefs.manual = true; paintPrefs();
         $("#tSync").textContent = "ok";
       } else $("#tSync").textContent = "nuovo account";
@@ -343,11 +589,11 @@ body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
   }
   let syncT = null;
   function sync() {
-    sv(LS + ".h", S.hist.slice(-60));
+    persistLocal(); paintList();
     if (!S.session) return;
     clearTimeout(syncT);
     syncT = setTimeout(async () => {
-      try { await api("/rest/v1/jarvis_state?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: { user_id: S.session.user.id, chat: S.hist.slice(-60), settings: prefs, updated_at: new Date().toISOString() } }); $("#tSync").textContent = "ok"; } catch (e) { $("#tSync").textContent = "errore"; }
+      try { await api("/rest/v1/jarvis_state?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: { user_id: S.session.user.id, chat: S.chats.filter((c) => c.msgs.length).slice(0, 40).map((c) => ({ id: c.id, title: c.title, updated: c.updated, msgs: c.msgs.slice(-60) })), settings: prefs, updated_at: new Date().toISOString() } }); $("#tSync").textContent = "ok"; } catch (e) { $("#tSync").textContent = "errore"; }
     }, 600);
   }
   $("#saveKey").onclick = async () => {
@@ -384,7 +630,7 @@ body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
     finally { $("#go").disabled = false; }
   };
   $("#pw").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#go").click(); });
-  async function doLogout() { try { const t = S.session && S.session.access_token; if (t) await fetch(SB + "/auth/v1/logout", { method: "POST", headers: { apikey: ANON, Authorization: "Bearer " + t } }); } catch (e) {} setSession(null); S.hist = []; try { localStorage.removeItem(LS + ".h"); } catch (e) {} renderAll(); $("#tSync").textContent = "—"; }
+  async function doLogout() { try { const t = S.session && S.session.access_token; if (t) await fetch(SB + "/auth/v1/logout", { method: "POST", headers: { apikey: ANON, Authorization: "Bearer " + t } }); } catch (e) {} setSession(null); S.chats = []; S.cur = null; try { localStorage.removeItem(LS + ".c"); localStorage.removeItem(LS + ".h"); } catch (e) {} newChat(true); renderAll(); paintList(); $("#tSync").textContent = "—"; }
   $("#logout").onclick = doLogout;
 
   // ---------- elenco modelli (dall'account NVIDIA)
@@ -411,14 +657,43 @@ body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
     $("#skin").value = prefs.skin; applySkin();
     $("#temp").value = prefs.temp; $("#tv").textContent = (prefs.temp / 100).toFixed(2).replace(".", ",");
   }
-  function applySkin() { document.documentElement.setAttribute("data-skin", prefs.skin === "hud" ? "hud" : "claude"); document.body.classList.remove("sheet"); $("#hset").textContent = "Impostazioni"; }
+  function applySkin() { document.documentElement.setAttribute("data-skin", prefs.skin === "hud" ? "hud" : "claude"); closeSettings(); $("#hset").textContent = "Impostazioni"; }
   $("#skin").onchange = (e) => { prefs.skin = e.target.value; applySkin(); sv(LS + ".p", prefs); sync(); };
-  $("#hset").onclick = () => { const o = document.body.classList.toggle("sheet"); $("#hset").textContent = o ? "Chat" : "Impostazioni"; };
   $("#model").onchange = (e) => { if (e.target.value === "custom") { $("#modelc").style.display = ""; $("#modelc").focus(); } else { prefs.model = e.target.value; prefs.manual = true; $("#modelc").style.display = "none"; } sv(LS + ".p", prefs); sync(); };
   $("#modelc").onchange = (e) => { if (e.target.value.trim()) { prefs.model = e.target.value.trim(); prefs.manual = true; sv(LS + ".p", prefs); sync(); } };
   $("#temp").oninput = (e) => { prefs.temp = +e.target.value; $("#tv").textContent = (prefs.temp / 100).toFixed(2).replace(".", ","); sv(LS + ".p", prefs); };
   $("#temp").onchange = sync;
 
+  // ---------- allegati (+)
+  S.pend = [];
+  const plusm = $("#plusm");
+  $("#plus").onclick = (e) => { e.stopPropagation(); const o = plusm.classList.toggle("open"); $("#plus").setAttribute("aria-expanded", o); };
+  document.addEventListener("click", (e) => { if (!plusm.contains(e.target)) plusm.classList.remove("open"); });
+  $("#pImg").onclick = () => { plusm.classList.remove("open"); $("#imgin").click(); };
+  $("#pCam").onclick = () => { plusm.classList.remove("open"); $("#camin").click(); };
+  $("#pTxt").onclick = () => { plusm.classList.remove("open"); $("#finput").click(); };
+  function shrink(file) {
+    return new Promise((ok, ko) => {
+      const u = URL.createObjectURL(file), im = new Image();
+      im.onload = () => { const k = Math.min(1, 1024 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", 0.8)); };
+      im.onerror = () => { URL.revokeObjectURL(u); ko(); }; im.src = u;
+    });
+  }
+  async function addImgs(e) {
+    for (const f of e.target.files) { if (S.pend.length >= 4) { alert("Massimo 4 immagini per messaggio."); break; } try { S.pend.push(await shrink(f)); } catch (x) { alert("Immagine non leggibile: " + f.name + " (HEIC non supportato dal browser?)"); } }
+    e.target.value = ""; paintPend();
+  }
+  $("#imgin").onchange = addImgs; $("#camin").onchange = addImgs;
+  function paintPend() {
+    const b = $("#pend"); b.innerHTML = "";
+    S.pend.forEach((d, i) => { const t = document.createElement("div"); t.className = "th"; const im = document.createElement("img"); im.src = d; const x = document.createElement("b"); x.textContent = "×"; x.onclick = () => { S.pend.splice(i, 1); paintPend(); }; t.append(im, x); b.appendChild(t); });
+  }
+  const VIS = /vision|\bvl\b|-vl-|vlm|llava|pixtral|gemma-3|phi-3\.5-vision|phi-4-multimodal|paligemma|neva|kosmos|fuyu|llama-4/i;
+  function visionModel() {
+    if (VIS.test(prefs.model)) return prefs.model;
+    const o = [...$("#model").options].map((x) => x.value).filter((v) => v !== "custom" && VIS.test(v));
+    return o[0] || "meta/llama-3.2-11b-vision-instruct";
+  }
   // ---------- file
   $("#fadd").onclick = () => $("#finput").click();
   $("#finput").onchange = async (e) => {
@@ -452,26 +727,27 @@ body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
   }
   function renderAll() {
     log.innerHTML = ""; if (!S.hist.length) log.innerHTML = '<div class="empty" id="empty">Accedi, salva la tua chiave NVIDIA nelle impostazioni e scrivimi.</div>';
-    S.hist.forEach((m) => addMsg(m.role === "user" ? "user" : "ai", m.content)); $("#tMsg").textContent = S.hist.length;
+    S.hist.forEach((m) => addMsg(m.role === "user" ? "user" : "ai", m.content + (m.img ? "  📷×" + m.img : ""))); $("#tMsg").textContent = S.hist.length;
   }
   function busy(v) { S.busy = v; $("#app").classList.toggle("busy", v); $("#cap").textContent = v ? "J.A.R.V.I.S. STA ELABORANDO…" : "J.A.R.V.I.S. È IN ATTESA"; const b = $("#send"); b.textContent = v ? "Stop" : "Invia"; b.classList.toggle("stop", v); }
   async function send(text) {
     text = text.trim(); if (!text || S.busy) return;
     $("#in").value = ""; autosize();
-    if (text === "/nuova") { S.hist = []; renderAll(); sync(); return; }
-    if (text === "/pulisci") { S.hist = []; try { localStorage.removeItem(LS + ".h"); } catch (e) {} renderAll(); sync(); return; }
+    if (text === "/nuova") { newChat(); return; }
+    if (text === "/pulisci") { deleteChat(S.cur); return; }
     if (text === "/esci") { doLogout(); return; }
-    addMsg("user", text);
+    const imgs = S.pend.slice(); S.pend = []; paintPend();
+    { const mt = addMsg("user", text); imgs.forEach((d) => { const im = document.createElement("img"); im.className = "uimg"; im.src = d; mt.appendChild(im); }); }
     if (!S.session) { addMsg("ai", "Prima devi accedere: usa «Accedi / Registrati» nel pannello Account.", "err"); $("#login").click(); return; }
     if (!S.hasKey) { addMsg("ai", "Prima salva la tua chiave NVIDIA nel pannello Account.", "err"); return; }
-    S.hist.push({ role: "user", content: text });
+    S.hist.push(imgs.length ? { role: "user", content: text, img: imgs.length } : { role: "user", content: text });
     const sys = "Sei JARVIS, un assistente intelligente in stile sci-fi. Rispondi sempre in italiano (salvo diversa richiesta), in modo chiaro e conciso. Se non sai qualcosa, dillo." + fileContext();
     const out = addMsg("ai", ""); out.innerHTML = "…"; busy(true);
-    const t0 = performance.now(); let acc = "";
+    const t0 = performance.now(); let acc = ""; const inCh = sys.length + S.hist.slice(-30).reduce((a, m) => a + m.content.length, 0), mdl = imgs.length ? visionModel() : prefs.model;
     S.abort = new AbortController();
     try {
       const t = await token(); if (!t) throw new Error("Sessione scaduta: rifai l'accesso.");
-      const r = await fetch(SB + "/functions/v1/chat", { method: "POST", signal: S.abort.signal, headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + t }, body: JSON.stringify({ model: prefs.model, temperature: prefs.temp / 100, max_tokens: 1500, messages: [{ role: "system", content: sys }].concat(S.hist.slice(-30)) }) });
+      const r = await fetch(SB + "/functions/v1/chat", { method: "POST", signal: S.abort.signal, headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + t }, body: JSON.stringify({ model: mdl, temperature: prefs.temp / 100, max_tokens: 1500, messages: [{ role: "system", content: sys }].concat(S.hist.slice(-30).map((m, i, a) => (imgs.length && i === a.length - 1 ? { role: "user", content: [{ type: "text", text: m.content }].concat(imgs.map((d) => ({ type: "image_url", image_url: { url: d } }))) } : { role: m.role, content: m.content }))) }) });
       if (!r.ok) { let m = "Errore " + r.status; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); }
       const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
       for (;;) {
@@ -484,11 +760,11 @@ body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
         }
       }
       if (!acc.trim()) throw new Error("Risposta vuota dal modello.");
-      S.hist.push({ role: "assistant", content: acc }); $("#tLat").textContent = ((performance.now() - t0) / 1000).toFixed(1).replace(".", ",") + " s"; $("#sNet").textContent = "ok"; $("#sNet").className = "ok";
+      track(mdl, inCh, acc.length, true); S.hist.push({ role: "assistant", content: acc }); $("#tLat").textContent = ((performance.now() - t0) / 1000).toFixed(1).replace(".", ",") + " s"; $("#sNet").textContent = "ok"; $("#sNet").className = "ok";
     } catch (e) {
-      if (e.name === "AbortError") { if (acc) S.hist.push({ role: "assistant", content: acc }); else S.hist.pop(); }
-      else { S.hist.pop(); out.parentNode.classList.add("err"); out.textContent = e.message || "Errore di rete."; $("#sNet").textContent = "errore"; $("#sNet").className = "bad"; }
-    } finally { busy(false); $("#tMsg").textContent = S.hist.length; sync(); }
+      if (e.name === "AbortError") { if (acc) track(mdl, inCh, acc.length, true); if (acc) S.hist.push({ role: "assistant", content: acc }); else S.hist.pop(); }
+      else { track(mdl, inCh, 0, false); S.hist.pop(); out.parentNode.classList.add("err"); out.textContent = e.message || "Errore di rete."; $("#sNet").textContent = "errore"; $("#sNet").className = "bad"; }
+    } finally { busy(false); $("#tMsg").textContent = S.hist.length; touchChat(); sync(); }
   }
   function autosize() { const i = $("#in"); i.style.height = "auto"; i.style.height = Math.min(i.scrollHeight, 130) + "px"; }
   $("#in").addEventListener("input", autosize);
@@ -497,13 +773,23 @@ body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
 
   if (window.visualViewport) { window.visualViewport.addEventListener("resize", () => { if (document.activeElement === $("#in")) { setTimeout(() => { $("#in").scrollIntoView({ block: "end" }); log.scrollTop = log.scrollHeight; }, 50); } }); }
 
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+
   // ---------- telemetria
   const t0 = Date.now(); setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000), p = (n) => String(n).padStart(2, "0"); $("#tSes").textContent = p(Math.floor(s / 3600)) + ":" + p(Math.floor(s / 60) % 60) + ":" + p(s % 60); }, 1000);
 
   // ---------- avvio
   const p0 = ld(LS + ".p"); if (p0) { prefs.model = p0.model || prefs.model; if (typeof p0.temp === "number") prefs.temp = p0.temp; if (p0.skin) prefs.skin = p0.skin; if (p0.manual) prefs.manual = true; }
   paintPrefs();
-  const h0 = ld(LS + ".h"); if (Array.isArray(h0)) { S.hist = h0; renderAll(); }
+  (function () {
+    const c0 = ld(LS + ".c"), h0 = ld(LS + ".h");
+    if (c0 && Array.isArray(c0.chats)) { S.chats = c0.chats.filter((c) => c && Array.isArray(c.msgs)); S.cur = c0.cur; }
+    else if (Array.isArray(h0) && h0.length) { S.chats = [{ id: uid(), title: ((h0.find((m) => m.role === "user") || {}).content || "Chat").slice(0, 48), updated: Date.now(), msgs: h0 }]; }
+    const cc = S.chats.find((c) => c.id === S.cur); if (cc) setCur(cc); else if (S.chats.length) { S.cur = null; }
+    S.chats.forEach((c) => { if (!c.id) c.id = uid(); });
+    if (!cc) { S.cur = null; newChat(true); }
+    renderAll(); paintList();
+  })();
   const s0 = ld(LS + ".s");
   if (s0 && s0.access_token) { S.session = s0; paintAccount(); token().then((t) => { if (t) loadAccountData(); else paintAccount(); }); } else paintAccount();
 })();
