@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JARVIS">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
 :root{
   --bg1:#0a1a63; --bg2:#050a2e; --panel:rgba(26,64,176,.38); --panel2:rgba(10,24,90,.72);
@@ -186,13 +186,16 @@ html[data-skin="claude"] #dbk.open{opacity:1;pointer-events:auto}
   html[data-skin="claude"] #drawer{transform:none;box-shadow:none;visibility:visible}
   html[data-skin="claude"] #dbk{display:none}
   html[data-skin="claude"] .menubtn{display:none}
-  html[data-skin="claude"] body{padding-left:360px}
+  html[data-skin="claude"] body{padding-left:0}
+  html[data-skin="claude"] body #app{left:360px;max-width:760px;margin-left:auto;margin-right:auto}
 }
 /* ===== chat Claude: layout a schermo intero, compositore sempre visibile ===== */
 html[data-skin="claude"],html[data-skin="claude"] body{height:100%;overflow:hidden}
 html[data-skin="claude"] #app,html[data-skin="claude"] #drawer,html[data-skin="claude"] #dbk{touch-action:pan-y}
 html[data-skin="claude"] #drawer{will-change:transform}
-html[data-skin="claude"] #app{height:var(--vvh,100dvh);min-height:0;display:flex;flex-direction:column;gap:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);margin:0 auto}
+@keyframes pgin{from{transform:translateX(28px);opacity:0}to{transform:none;opacity:1}}
+html[data-skin="claude"] .col .panel.pg-open{animation:pgin .2s ease-out}
+html[data-skin="claude"] #app{position:fixed;top:0;left:0;right:0;bottom:0;height:var(--vvh,auto);min-height:0;display:flex;flex-direction:column;gap:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);margin:0 auto}
 html[data-skin="claude"] header{padding:8px 14px 8px;border-bottom:1px solid var(--line);flex:none;gap:10px}
 html[data-skin="claude"] header h1{font-size:19px;font-weight:650}
 html[data-skin="claude"] .hbtn2{width:44px;height:44px}
@@ -229,9 +232,9 @@ html[data-skin="claude"] .m pre{font-size:14px}
 html[data-skin="claude"] header{padding:2px 12px 4px;background:var(--bg1);border-bottom:1px solid var(--line)}
 html[data-skin="claude"] .dot.on{box-shadow:none}
 html[data-skin="claude"] .pill{background:var(--chip)}
-html[data-skin="claude"] .inbar{margin:4px 12px calc(env(safe-area-inset-bottom) * .45 + 6px)}
+html[data-skin="claude"] .inbar{margin:4px 12px calc(env(safe-area-inset-bottom) * .3 + 6px)}
 html[data-skin="claude"] #log{padding:12px 16px 14px}
-html[data-skin="claude"] #plusm{bottom:calc(env(safe-area-inset-bottom) * .45 + 72px)}
+html[data-skin="claude"] #plusm{bottom:calc(env(safe-area-inset-bottom) * .3 + 72px)}
 html[data-skin="claude"] .inbar .b{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5L12 5l6.5 6.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:26px 26px}
 html[data-skin="claude"] .inbar .b.stop{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='2.5' fill='white'/%3E%3C/svg%3E")}
 html[data-skin="claude"] .inbar .b::before{content:none}
@@ -546,7 +549,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   // swipe: il menu segue il dito; al rilascio scatta aperto/chiuso (solo grafica Claude, schermi stretti)
   (function () {
     const dr = $("#drawer"), bk = $("#dbk");
-    let x0 = 0, y0 = 0, ok = false, mode = null, W = 300, lx = 0, lt = 0, v = 0, off = 0;
+    let x0 = 0, y0 = 0, ok = false, mode = null, W = 300, lx = 0, lt = 0, v = 0, off = 0, ctx = null;
     const skip = (el) => { for (; el && el !== document.body; el = el.parentElement) { if (/^(TEXTAREA|INPUT|SELECT|PRE)$/.test(el.tagName) || el.id === "pghead" || el.id === "sset" || el.classList.contains("pg-open")) return true; } return false; };
     const paint = () => { dr.style.transform = "translateX(" + off + "px)"; bk.style.opacity = String(Math.max(0, Math.min(1, 1 + off / W))); };
     function begin(dx) {
@@ -561,9 +564,10 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       dr.style.transform = ""; dr.style.visibility = ""; bk.style.opacity = ""; bk.style.pointerEvents = "";
       if (want) openDrawer(); else closeDrawer();
     }
-    document.addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = lx = t.clientX; y0 = t.clientY; lt = e.timeStamp; v = 0; mode = null; ok = e.touches.length === 1 && document.documentElement.getAttribute("data-skin") === "claude" && innerWidth < 1000 && !skip(e.target) && !$("#auth").classList.contains("open"); }, { passive: true });
+    document.addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = lx = t.clientX; y0 = t.clientY; lt = e.timeStamp; v = 0; mode = null; ctx = $("#pghead").classList.contains("open") ? "page" : $("#sset").classList.contains("open") ? "sheet" : null; ok = e.touches.length === 1 && document.documentElement.getAttribute("data-skin") === "claude" && innerWidth < 1000 && (ctx ? !/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName) && x0 > 20 : !skip(e.target)) && !$("#auth").classList.contains("open"); }, { passive: true });
     document.addEventListener("touchmove", (e) => {
       if (!ok) return; const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (ctx) { if (Math.abs(dy) > Math.abs(dx) * 0.7 && Math.abs(dy) > 14) ok = false; else if (dx > 60) { ok = false; if (ctx === "page") closePage(); else closeSettings(); } return; }
       if (!mode) { if (Math.abs(dx) < 10) return; if (Math.abs(dy) > Math.abs(dx) * 0.8 || !begin(dx)) { ok = false; return; } }
       const dt = e.timeStamp - lt; if (dt > 0) v = 0.7 * v + 0.3 * ((t.clientX - lx) / dt); lx = t.clientX; lt = e.timeStamp;
       off = mode === "open" ? Math.max(-W, Math.min(0, -W + dx)) : Math.max(-W, Math.min(0, dx)); paint();
@@ -614,7 +618,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "05.12 · 11.20";
+  const BUILD = "05.12 · 11.45";
   const sbody = $("#sbody");
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
   function paintSettings() {
