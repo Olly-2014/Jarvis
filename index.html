@@ -102,7 +102,9 @@ label.l{display:block;margin-top:8px;font-size:10px;letter-spacing:.22em;color:v
 }
 /* ===== skin Claude ===== */
 html[data-skin="claude"]{--bg1:#f6f5f2;--bg2:#f6f5f2;--panel:#ffffff;--panel2:#ffffff;--line:#e3e1dc;--line2:#e3e1dc;--cy:#c96442;--ink:#1d1f24;--mut:#6c7079;--ok:#2e8b57;--bad:#c0392b;--chip:#efede8;--mono:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
-@media (prefers-color-scheme:dark){html[data-skin="claude"]{--bg1:#0f1115;--bg2:#0f1115;--panel:#171a20;--panel2:#171a20;--line:#262a33;--line2:#262a33;--cy:#d97757;--ink:#ecebe7;--mut:#9097a3;--ok:#3fb950;--bad:#ff7b72;--chip:#1e222b}}
+@media (prefers-color-scheme:dark){html[data-skin="claude"]:not([data-theme="light"]){--bg1:#0f1115;--bg2:#0f1115;--panel:#171a20;--panel2:#171a20;--line:#262a33;--line2:#262a33;--cy:#d97757;--ink:#ecebe7;--mut:#9097a3;--ok:#3fb950;--bad:#ff7b72;--chip:#1e222b}}
+html[data-skin="claude"][data-theme="dark"]{--bg1:#0f1115;--bg2:#0f1115;--panel:#171a20;--panel2:#171a20;--line:#262a33;--line2:#262a33;--cy:#d97757;--ink:#ecebe7;--mut:#9097a3;--ok:#3fb950;--bad:#ff7b72;--chip:#1e222b;color-scheme:dark}
+html[data-skin="claude"][data-theme="light"]{color-scheme:light}
 html[data-skin="claude"] body{font-size:15px;letter-spacing:0;background:var(--bg1)}
 html[data-skin="claude"] body::before{display:none}
 html[data-skin="claude"] #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;max-width:760px;gap:10px}
@@ -237,6 +239,31 @@ html[data-skin="claude"] #plusm{bottom:calc(env(safe-area-inset-bottom) * .3 + 7
 html[data-skin="claude"] .inbar .b{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5L12 5l6.5 6.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:26px 26px}
 html[data-skin="claude"] .inbar .b.stop{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='2.5' fill='white'/%3E%3C/svg%3E")}
 html[data-skin="claude"] .inbar .b::before,html[data-skin="claude"] .inbar .b.stop::before{content:none;display:none}
+/* ===== banner aggiornamento ===== */
+#upd{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:96;background:var(--cy);color:#fff;border:0;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+/* ===== rinomina, dettatura ===== */
+.citem .x.ed{font-size:15px}
+.citem .rn{flex:1;min-width:0;background:var(--bg1);color:var(--ink);border:1px solid var(--cy);border-radius:10px;padding:8px 10px;font:inherit;outline:0}
+.plus.rec{background:var(--bad);color:#fff;animation:recp 1.2s ease-in-out infinite}
+@keyframes recp{50%{opacity:.6}}
+#ins{resize:vertical;min-height:120px;line-height:1.45}
+/* ===== azioni messaggi, scorri-giù, toast ===== */
+.acts{display:flex;gap:2px;margin-top:2px}
+html[data-skin="claude"] .m.user{flex-wrap:wrap}
+html[data-skin="claude"] .m.user .acts{flex-basis:100%;justify-content:flex-end}
+.ab{width:36px;height:36px;border:0;background:none;color:var(--mut);border-radius:10px;cursor:pointer;display:grid;place-items:center;padding:0}
+.ab svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ab:active{background:var(--chip)}.ab.ok{color:var(--ok)}
+.cw{position:relative}
+.cc{position:absolute;top:8px;right:8px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-size:12px;border-radius:8px;padding:3px 9px;cursor:pointer;z-index:1}
+.cw pre{padding-top:34px!important}
+.retry{display:block;margin-top:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:12px;padding:9px 16px;font-size:15px;cursor:pointer}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-14px);background:var(--ink);color:var(--bg1);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:95;max-width:88vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#tobot{display:none;position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) * .3 + 76px);transform:translateX(-50%);width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;z-index:15;box-shadow:0 2px 10px rgba(0,0,0,.2);padding:0;place-items:center}
+#tobot.on{display:grid}
+#tobot svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-skin="hud"] #tobot{display:none!important}
 /* ===== impostazioni stile Claude ===== */
 html[data-skin="claude"] .col{display:contents}
 html[data-skin="claude"] .col .panel:not(.chatp){display:none}
@@ -317,9 +344,16 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       <input id="nick" class="field" maxlength="30" placeholder="Il tuo soprannome" autocomplete="nickname" autocapitalize="words" enterkeyhint="done">
       <p class="note">Lo uso per salutarti all'inizio di ogni chat e, ogni tanto, nelle risposte. Si salva sul tuo account.</p>
     </div>
+    <div class="panel" id="pg-ins" data-t="Istruzioni"><h2>ISTRUZIONI PERSONALI</h2>
+      <label class="l" for="ins">Come vuoi che risponda Jarvis?</label>
+      <textarea id="ins" class="field" rows="6" maxlength="600" placeholder="es. Rispondi in modo breve. Dammi esempi di codice quando serve."></textarea>
+      <p class="note"><span id="insn">0</span>/600 · Vengono aggiunte a ogni conversazione e si salvano sul tuo account.</p>
+    </div>
     <div class="panel" id="pg-skin" data-t="Grafica"><h2>GRAFICA</h2>
       <label class="l" for="skin">Aspetto dell'app</label>
       <select id="skin" class="field"><option value="claude">Claude</option><option value="hud">HUD sci-fi</option></select>
+      <label class="l" for="theme">Tema (grafica Claude)</label>
+      <select id="theme" class="field"><option value="auto">Automatico (come iPhone)</option><option value="light">Chiaro</option><option value="dark">Scuro</option></select>
     </div>
     <div class="panel" id="pg-model" data-t="Modello"><h2>MODELLO AI</h2>
       <label class="l" for="model">Modello</label>
@@ -360,8 +394,9 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     </div>
     <div class="panel chatp"><h2>CHAT CON JARVIS</h2>
       <div id="log"><div class="empty" id="empty">Accedi, salva la tua chiave NVIDIA nelle impostazioni e scrivimi.</div></div>
+      <button id="tobot" aria-label="Vai in fondo"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
       <div id="pend"></div>
-      <div id="plusm"><button id="pImg"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg>Foto o immagine</button><button id="pCam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Scatta foto</button><button id="pTxt"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>File di testo</button></div>
+      <div id="plusm"><button id="pImg"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg>Foto o immagine</button><button id="pCam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Scatta foto</button><button id="pMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Dettatura vocale</button><button id="pTxt"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>File di testo</button></div>
       <input type="file" id="imgin" accept="image/*" multiple style="display:none"><input type="file" id="camin" accept="image/*" capture="environment" style="display:none">
       <div class="inbar">
         <button class="plus" id="plus" aria-label="Allega" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -381,6 +416,13 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       <p class="note" id="kinfo">La chiave viene salvata sul tuo account e non torna mai nel browser: la usa solo la funzione sul server.</p>
       <button class="btn" id="login">Accedi / Registrati</button>
       <button class="btn warn" id="logout" style="display:none">Esci</button>
+      <button class="btn warn" id="delAcc" style="display:none">Elimina account…</button>
+      <div id="delBox" style="display:none">
+        <p class="note">Elimini per sempre account, chiave NVIDIA e chat salvate nel cloud. Non si può annullare. Scrivi <b>ELIMINA</b> per confermare.</p>
+        <input id="delTxt" class="field" placeholder="ELIMINA" autocomplete="off" autocapitalize="characters">
+        <button class="btn warn" id="delGo" disabled>Elimina definitivamente</button>
+        <p class="note" id="delMsg"></p>
+      </div>
     </div>
     <div class="panel" id="pg-use" data-t="Utilizzo"><h2>UTILIZZO</h2>
       <div class="kv"><span>Richieste oggi</span><span id="uToday">0</span></div>
@@ -390,9 +432,10 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       <div class="kv"><span>Totale</span><span id="uTot">0</span></div>
       <div class="kv"><span>Token (stima)</span><span id="uTok">0</span></div>
       <div class="kv"><span>Errori</span><span id="uErr">0</span></div>
+      <div class="kv"><span>Dispositivi contati</span><span id="uDev">1</span></div>
       <div class="kv"><span>Modello più usato</span><span id="uMod">—</span></div>
-      <p class="note">Conteggio fatto da Jarvis su questo dispositivo: NVIDIA non offre un contatore d'uso via API. Il piano gratuito ha circa 40 richieste al minuto; i token sono una stima. Per i dati ufficiali guarda build.nvidia.com.</p>
-      <button class="btn warn" id="uReset">Azzera conteggio</button>
+      <p class="note">Conteggio fatto da Jarvis e sincronizzato tra i tuoi dispositivi: NVIDIA non offre un contatore d'uso via API. Il piano gratuito ha circa 40 richieste al minuto; i token sono una stima. Per i dati ufficiali guarda build.nvidia.com.</p>
+      <button class="btn warn" id="uReset">Azzera conteggio di questo dispositivo</button>
     </div>
     <div class="panel" id="pg-tel" data-t="Telemetria"><h2>TELEMETRIA</h2>
       <div class="kv"><span>Tempo sessione</span><span id="tSes">00:00:00</span></div>
@@ -449,7 +492,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   const $ = (s) => document.querySelector(s);
   const LS = "jarvis.nvidia.v1";
   const S = { session: null, hist: [], chats: [], cur: null, hasKey: false, busy: false, files: [], msgs: 0, abort: null, mode: "in" };
-  const prefs = { model: "nvidia/llama-3.3-nemotron-super-49b-v1.5", temp: 40, skin: "claude", nick: "" };
+  const prefs = { model: "nvidia/llama-3.3-nemotron-super-49b-v1.5", temp: 40, skin: "claude", nick: "", ins: "", theme: "auto" };
 
   // ---------- utilità
   const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -472,7 +515,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       fp(); fl(); return out.join("");
     };
     return t.split(/```/).map((p, i) => {
-      if (i % 2) { const nl = p.indexOf("\n"); return "<pre>" + esc(nl >= 0 && nl < 20 ? p.slice(nl + 1) : p) + "</pre>"; }
+      if (i % 2) { const nl = p.indexOf("\n"); return '<div class="cw"><button class="cc" type="button">Copia</button><pre>' + esc(nl >= 0 && nl < 20 ? p.slice(nl + 1) : p) + "</pre></div>"; }
       return block(p);
     }).join("");
   }
@@ -542,12 +585,19 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     items.forEach((c) => {
       const b = document.createElement("div"); b.className = "citem" + (c.id === S.cur ? " on" : ""); b.setAttribute("role", "button"); b.tabIndex = 0;
       const t = document.createElement("span"); t.className = "t"; t.textContent = c.title || "Chat"; const x = document.createElement("button"); x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label", "Elimina chat");
+      const ed = document.createElement("button"); ed.className = "x ed"; ed.textContent = "✎"; ed.setAttribute("aria-label", "Rinomina chat");
+      ed.onclick = (e) => {
+        e.stopPropagation(); const inp = document.createElement("input"); inp.className = "rn"; inp.value = c.title || ""; inp.maxLength = 60; inp.setAttribute("aria-label", "Nome chat");
+        let done = false; const fin = (ok) => { if (done) return; done = true; inp.onblur = null; try { inp.blur(); } catch (e) {} if (ok) { const v = inp.value.replace(/\s+/g, " ").trim(); if (v) c.title = v; c.updated = Date.now(); persistLocal(); sync(); } paintList(); };
+        inp.onclick = (ev) => ev.stopPropagation(); inp.onkeydown = (ev) => { ev.stopPropagation(); if (ev.key === "Enter") fin(true); else if (ev.key === "Escape") fin(false); }; inp.onblur = () => fin(true);
+        t.replaceWith(inp); b.onclick = null; inp.focus(); inp.select();
+      };
       x.onclick = (e) => { e.stopPropagation(); if (x.classList.contains("sure")) deleteChat(c.id); else { x.classList.add("sure"); x.textContent = "Elimina?"; setTimeout(() => { x.classList.remove("sure"); x.textContent = "✕"; }, 2500); } };
       b.onclick = () => openChat(c.id); b.onkeydown = (e) => { if (e.key === "Enter") openChat(c.id); };
-      b.appendChild(t); b.appendChild(x); into.appendChild(b);
+      b.appendChild(t); b.appendChild(ed); b.appendChild(x); into.appendChild(b);
     });
   }
-  function paintList() { listHtml($("#dlist"), searchQ); listHtml($("#hlist"), ""); }
+  function paintList() { const ae = document.activeElement; if (ae && ae.classList && ae.classList.contains("rn")) return; listHtml($("#dlist"), searchQ); listHtml($("#hlist"), ""); }
   function openDrawer() { $("#drawer").classList.add("open"); $("#dbk").classList.add("open"); paintList(); }
   function closeDrawer() { $("#drawer").classList.remove("open"); $("#dbk").classList.remove("open"); }
   // swipe: il menu segue il dito; al rilascio scatta aperto/chiuso (solo grafica Claude, schermi stretti)
@@ -593,6 +643,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     pal: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-.6-1.2.1-2.5 1.6-2.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/>',
     doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>',
     gauge: '<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/>',
+    edit: '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17l-1 3zM14 7l3 3"/>',
     smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c.9 1.2 2 1.8 3.5 1.8s2.6-.6 3.5-1.8M9 9.5v.01M15 9.5v.01"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     chat: '<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',
@@ -603,7 +654,12 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   const UK = "jarvis.nvidia.v1.u";
   const U = Object.assign({ days: {}, models: {}, recent: [], tot: 0, tok: 0, err: 0 }, ld(UK) || {});
   const dkey = () => new Date().toISOString().slice(0, 10);
-  const usageToday = () => (U.days[dkey()] || { r: 0 }).r;
+  let DEV = ld(UK + ".dev"); if (!DEV) { DEV = Math.random().toString(36).slice(2, 10); sv(UK + ".dev", DEV); }
+  let UD = {};
+  const allU = () => [U].concat(Object.keys(UD).filter((k) => k !== DEV).map((k) => UD[k]));
+  const compactU = () => { const ks = Object.keys(U.days).sort().slice(-45), d = {}; ks.forEach((k) => (d[k] = U.days[k])); return { days: d, models: U.models, tot: U.tot, tok: U.tok, err: U.err }; };
+  function mergeUsage(devs) { if (devs && typeof devs === "object") { UD = {}; Object.keys(devs).forEach((k) => { if (k !== DEV && devs[k] && devs[k].days) UD[k] = devs[k]; }); paintUsage(); } }
+  const usageToday = () => allU().reduce((a, u) => a + ((u.days[dkey()] || { r: 0 }).r), 0);
   function track(model, inChars, outChars, ok) {
     const k = dkey(), d = U.days[k] || (U.days[k] = { r: 0, t: 0, e: 0 });
     d.r++; U.tot++; if (ok) { const t = Math.ceil((inChars + outChars) / 4); d.t += t; U.tok += t; U.models[model] = (U.models[model] || 0) + 1; } else { d.e++; U.err++; }
@@ -613,17 +669,20 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   function paintUsage() {
     const n = Date.now(); U.recent = U.recent.filter((x) => n - x < 60000);
-    const wk = Object.keys(U.days).sort().slice(-7).reduce((a, k) => a + U.days[k].r, 0);
-    const top = Object.keys(U.models).sort((a, b) => U.models[b] - U.models[a])[0];
+    const A = allU(), days = {}, mods = {}; let tot = 0, tok = 0, err = 0;
+    A.forEach((u) => { Object.keys(u.days).forEach((k) => (days[k] = (days[k] || 0) + u.days[k].r)); Object.keys(u.models || {}).forEach((m) => (mods[m] = (mods[m] || 0) + u.models[m])); tot += u.tot || 0; tok += u.tok || 0; err += u.err || 0; });
+    const wk = Object.keys(days).sort().slice(-7).reduce((a, k) => a + days[k], 0);
+    const top = Object.keys(mods).sort((a, b) => mods[b] - mods[a])[0];
     const f = (x) => x.toLocaleString("it-IT");
-    $("#uToday").textContent = f(usageToday()); $("#uMin").textContent = U.recent.length + " / 40";
+    $("#uToday").textContent = f(days[dkey()] || 0); $("#uMin").textContent = U.recent.length + " / 40";
     $("#uBar").style.width = Math.min(100, U.recent.length / 40 * 100) + "%";
-    $("#uWeek").textContent = f(wk); $("#uTot").textContent = f(U.tot); $("#uTok").textContent = "~" + f(U.tok);
-    $("#uErr").textContent = f(U.err); $("#uMod").textContent = top ? top.split("/").pop() : "—";
+    $("#uWeek").textContent = f(wk); $("#uTot").textContent = f(tot); $("#uTok").textContent = "~" + f(tok);
+    $("#uErr").textContent = f(err); $("#uMod").textContent = top ? top.split("/").pop() : "—";
+    $("#uDev").textContent = String(A.length);
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "05.12 · 12.40";
+  const BUILD = "05.12 · 14.25";
   const sbody = $("#sbody");
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
   function paintSettings() {
@@ -631,6 +690,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     const rows1 = [
       ["person", "Account", em || "non effettuato", "pg-acc"],
       ["smile", "Soprannome", prefs.nick || "non impostato", "pg-nick"],
+      ["edit", "Istruzioni personali", (prefs.ins || "").trim() ? "attive" : "nessuna", "pg-ins"],
       ["key", "Chiave NVIDIA", S.hasKey ? $("#sKey").textContent.replace("salvata ", "") : "assente", "pg-acc"],
       ["chip", "Modello", shortModel(), "pg-model"],
       ["pal", "Grafica", prefs.skin === "hud" ? "HUD sci-fi" : "Claude", "pg-skin"],
@@ -666,7 +726,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     const on = !!S.session;
     $("#aEmail").textContent = on ? (S.session.user && S.session.user.email) || "—" : "—";
     $("#sAcc").textContent = on ? "attivo" : "non effettuato"; $("#sAcc").className = on ? "ok" : "bad";
-    $("#login").style.display = on ? "none" : ""; $("#logout").style.display = on ? "" : "none";
+    $("#login").style.display = on ? "none" : ""; $("#logout").style.display = on ? "" : "none"; $("#delAcc").style.display = on ? "" : "none"; if (!on) $("#delBox").style.display = "none";
     $("#saveKey").disabled = !on; $("#key").disabled = !on;
     msg(on ? "online" : "offline", on ? "on" : "");
     if (!on) { S.hasKey = false; paintKey(null); }
@@ -685,7 +745,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       const rows = await api("/rest/v1/jarvis_state?select=chat,settings&limit=1");
       if (rows && rows[0]) {
         mergeRemote(rows[0].chat); persistLocal(); paintList();
-        const st = rows[0].settings || {}; if (st.model) { prefs.model = st.model; } if (typeof st.temp === "number") prefs.temp = st.temp; if (st.skin) prefs.skin = st.skin; if (st.manual) prefs.manual = true; if (typeof st.nick === "string") { prefs.nick = st.nick; $("#nick").value = st.nick; paintEmpty(); } paintPrefs();
+        const st = rows[0].settings || {}; if (st.model) { prefs.model = st.model; } if (typeof st.temp === "number") prefs.temp = st.temp; if (st.skin) prefs.skin = st.skin; if (st.manual) prefs.manual = true; if (typeof st.nick === "string") { prefs.nick = st.nick; $("#nick").value = st.nick; paintEmpty(); } if (st.usage && st.usage.devs) mergeUsage(st.usage.devs); if (typeof st.ins === "string") { prefs.ins = st.ins; $("#ins").value = st.ins; } if (st.theme) { prefs.theme = st.theme; $("#theme").value = st.theme; applyTheme(); } paintPrefs();
         $("#tSync").textContent = "ok";
       } else $("#tSync").textContent = "nuovo account";
     } catch (e) { $("#tSync").textContent = "errore"; }
@@ -696,7 +756,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     if (!S.session) return;
     clearTimeout(syncT);
     syncT = setTimeout(async () => {
-      try { await api("/rest/v1/jarvis_state?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: { user_id: S.session.user.id, chat: S.chats.filter((c) => c.msgs.length).slice(0, 40).map((c) => ({ id: c.id, title: c.title, updated: c.updated, msgs: c.msgs.slice(-60) })), settings: prefs, updated_at: new Date().toISOString() } }); $("#tSync").textContent = "ok"; } catch (e) { $("#tSync").textContent = "errore"; }
+      try { await api("/rest/v1/jarvis_state?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: { user_id: S.session.user.id, chat: S.chats.filter((c) => c.msgs.length).slice(0, 40).map((c) => ({ id: c.id, title: c.title, updated: c.updated, msgs: c.msgs.slice(-60) })), settings: Object.assign({}, prefs, { usage: { devs: Object.assign({}, UD, { [DEV]: compactU() }) } }), updated_at: new Date().toISOString() } }); $("#tSync").textContent = "ok"; } catch (e) { $("#tSync").textContent = "errore"; }
     }, 600);
   }
   $("#saveKey").onclick = async () => {
@@ -735,6 +795,16 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   $("#pw").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#go").click(); });
   async function doLogout() { try { const t = S.session && S.session.access_token; if (t) await fetch(SB + "/auth/v1/logout", { method: "POST", headers: { apikey: ANON, Authorization: "Bearer " + t } }); } catch (e) {} setSession(null); S.chats = []; S.cur = null; try { localStorage.removeItem(LS + ".c"); localStorage.removeItem(LS + ".h"); } catch (e) {} newChat(true); renderAll(); paintList(); $("#tSync").textContent = "—"; }
   $("#logout").onclick = doLogout;
+  $("#delAcc").onclick = () => { $("#delBox").style.display = ""; $("#delTxt").value = ""; $("#delGo").disabled = true; $("#delMsg").textContent = ""; $("#delTxt").focus(); };
+  $("#delTxt").oninput = (e) => { $("#delGo").disabled = e.target.value.trim().toUpperCase() !== "ELIMINA"; };
+  $("#delGo").onclick = async () => {
+    if ($("#delTxt").value.trim().toUpperCase() !== "ELIMINA") return; $("#delGo").disabled = true; $("#delMsg").textContent = "Elimino…";
+    try {
+      await api("/rest/v1/rpc/delete_account", { method: "POST", body: {} });
+      try { Object.keys(localStorage).filter((k) => k.indexOf("jarvis.nvidia.v1") === 0).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+      location.reload();
+    } catch (e) { $("#delMsg").textContent = "Errore: " + e.message; $("#delGo").disabled = false; }
+  };
 
   // ---------- elenco modelli (dall'account NVIDIA)
   const BAD = /embed|rerank|retriev|guard|safety|parse|clip|vila|vision|ocr|tts|asr|riva|reward|detect|diffusion|stable|sdxl|flux|nemoretriever|-vl|image|audio|speech|translate|bge|nv-/i;
@@ -743,7 +813,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     try {
       const t = await token(); if (!t) return;
       const r = await fetch(SB + "/functions/v1/chat", { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + t }, body: JSON.stringify({ action: "models" }) });
-      if (!r.ok) return; const ids = ((await r.json()).models || []).filter((x) => !BAD.test(x)).sort();
+      if (!r.ok) return; S.allIds = (await r.json()).models || []; const ids = S.allIds.filter((x) => !BAD.test(x)).sort();
       if (!ids.length) return;
       const sel = $("#model"); sel.innerHTML = "";
       ids.forEach((id) => { const o = document.createElement("option"); o.value = id; o.textContent = id; sel.appendChild(o); });
@@ -760,7 +830,18 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     $("#skin").value = prefs.skin; applySkin();
     $("#temp").value = prefs.temp; $("#tv").textContent = (prefs.temp / 100).toFixed(2).replace(".", ",");
   }
-  function applySkin() { const hud = prefs.skin === "hud"; $("#tc1").content = hud ? "#071044" : "#f6f5f2"; $("#tc2").content = hud ? "#071044" : "#0f1115"; document.documentElement.setAttribute("data-skin", prefs.skin === "hud" ? "hud" : "claude"); closeSettings(); $("#hset").textContent = "Impostazioni"; }
+  function applySkin() { document.documentElement.setAttribute("data-skin", prefs.skin === "hud" ? "hud" : "claude"); applyTheme(); closeSettings(); $("#hset").textContent = "Impostazioni"; }
+  function applyTheme() {
+    const r = document.documentElement, t = prefs.theme || "auto";
+    if (t === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", t);
+    const dark = t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches), hud = prefs.skin === "hud";
+    $("#tc1").content = hud ? "#071044" : t === "auto" ? "#f6f5f2" : dark ? "#0f1115" : "#f6f5f2"; $("#tc2").content = hud ? "#071044" : t === "auto" ? "#0f1115" : dark ? "#0f1115" : "#f6f5f2";
+    if (t !== "auto") { $("#tc1").media = ""; $("#tc2").media = "not all"; } else { $("#tc1").media = "(prefers-color-scheme: light)"; $("#tc2").media = "(prefers-color-scheme: dark)"; }
+  }
+  $("#theme").value = prefs.theme || "auto"; applyTheme();
+  $("#theme").onchange = (e) => { prefs.theme = e.target.value; applyTheme(); sv(LS + ".p", prefs); sync(); };
+  $("#ins").value = prefs.ins || ""; $("#insn").textContent = (prefs.ins || "").length;
+  $("#ins").oninput = (e) => { prefs.ins = e.target.value.slice(0, 600); $("#insn").textContent = prefs.ins.length; sv(LS + ".p", prefs); clearTimeout(S.it); S.it = setTimeout(sync, 800); };
   $("#nick").value = prefs.nick || "";
   $("#nick").oninput = (e) => { prefs.nick = e.target.value.replace(/\s+/g, " ").slice(0, 30); sv(LS + ".p", prefs); paintEmpty(); clearTimeout(S.nt); S.nt = setTimeout(sync, 800); };
   $("#skin").onchange = (e) => { prefs.skin = e.target.value; applySkin(); sv(LS + ".p", prefs); sync(); };
@@ -777,6 +858,17 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   $("#pImg").onclick = () => { plusm.classList.remove("open"); $("#imgin").click(); };
   $("#pCam").onclick = () => { plusm.classList.remove("open"); $("#camin").click(); };
   $("#pTxt").onclick = () => { plusm.classList.remove("open"); $("#finput").click(); };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) $("#pMic").style.display = "none";
+  $("#pMic").onclick = () => {
+    plusm.classList.remove("open"); if (S.rec) { S.rec.stop(); return; }
+    const rec = new SR(); S.rec = rec; rec.lang = "it-IT"; rec.interimResults = true; rec.continuous = true;
+    const base = $("#in").value; let fin = "";
+    rec.onresult = (e) => { let it = ""; for (let i = e.resultIndex; i < e.results.length; i++) { const tr = e.results[i][0].transcript; if (e.results[i].isFinal) fin += tr; else it += tr; } $("#in").value = (base ? base + " " : "") + fin + it; autosize(); };
+    rec.onend = () => { S.rec = null; $("#plus").classList.remove("rec"); };
+    rec.onerror = (e) => { toast(e.error === "not-allowed" || e.error === "service-not-allowed" ? "Microfono non consentito: abilitalo nelle impostazioni di Safari." : "Dettatura non riuscita."); };
+    try { rec.start(); $("#plus").classList.add("rec"); toast("Sto ascoltando… tocca di nuovo per fermare."); } catch (x) { S.rec = null; }
+  };
   function shrink(file) {
     return new Promise((ok, ko) => {
       const u = URL.createObjectURL(file), im = new Image();
@@ -794,10 +886,13 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     S.pend.forEach((d, i) => { const t = document.createElement("div"); t.className = "th"; const im = document.createElement("img"); im.src = d; const x = document.createElement("b"); x.textContent = "×"; x.onclick = () => { S.pend.splice(i, 1); paintPend(); }; t.append(im, x); b.appendChild(t); });
   }
   const VIS = /vision|\bvl\b|-vl-|vlm|llava|pixtral|gemma-3|phi-3\.5-vision|phi-4-multimodal|paligemma|neva|kosmos|fuyu|llama-4/i;
+  const VPREF = [/llama-3\.2-11b-vision/i, /llama-3\.2-90b-vision/i, /phi-3\.5-vision/i, /gemma-3/i, /llama-4/i, /pixtral/i, /llava/i];
+  const VBAD = /embed|rerank|guard|safety|reward|ocr|retriev|parse|detect|diffusion/i;
+  function visionIds() { return (S.allIds || []).filter((x) => VIS.test(x) && !VBAD.test(x)); }
   function visionModel() {
     if (VIS.test(prefs.model)) return prefs.model;
-    const o = [...$("#model").options].map((x) => x.value).filter((v) => v !== "custom" && VIS.test(v));
-    return o[0] || "meta/llama-3.2-11b-vision-instruct";
+    const v = visionIds(); for (const re of VPREF) { const m = v.find((x) => re.test(x)); if (m) return m; }
+    return v[0] || "meta/llama-3.2-11b-vision-instruct";
   }
   // ---------- file
   $("#fadd").onclick = () => $("#finput").click();
@@ -839,28 +934,118 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   function paintEmpty() { const e = $("#empty"); if (e) e.innerHTML = emptyHtml(); }
   function renderAll() {
     log.innerHTML = ""; if (!S.hist.length) log.innerHTML = '<div class="empty" id="empty">' + emptyHtml() + "</div>";
-    S.hist.forEach((m) => { const t = addMsg(m.role === "user" ? "user" : "ai", m.content + (m.img ? "  📷×" + m.img : "")); if (m.stopped) t.insertAdjacentHTML("beforeend", '<div class="stopnote">Risposta interrotta dall\u2019utente</div>'); }); $("#tMsg").textContent = S.hist.length;
+    S.hist.forEach((m) => { const t = addMsg(m.role === "user" ? "user" : "ai", m.content + (m.img ? "  📷×" + m.img : "")); t._raw = m.content; if (m.stopped) t.insertAdjacentHTML("beforeend", '<div class="stopnote">Risposta interrotta dall\u2019utente</div>'); }); paintActs(); $("#tMsg").textContent = S.hist.length;
   }
   function busy(v) { S.busy = v; $("#app").classList.toggle("busy", v); $("#cap").textContent = v ? "J.A.R.V.I.S. STA ELABORANDO…" : "J.A.R.V.I.S. È IN ATTESA"; const b = $("#send"); b.textContent = v ? "Stop" : "Invia"; b.classList.toggle("stop", v); }
-  async function send(text) {
-    text = text.trim(); if (!text || S.busy) return;
-    $("#in").value = ""; autosize();
+  log.addEventListener("scroll", () => { $("#tobot").classList.toggle("on", log.scrollHeight - log.scrollTop - log.clientHeight > 220); }, { passive: true });
+  $("#tobot").onclick = () => log.scrollTo({ top: log.scrollHeight, behavior: "smooth" });
+  // ---------- aggiornamento automatico (rileva una versione piu nuova sul server)
+  async function checkUpdate() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    try {
+      const r = await fetch(location.pathname + "?_=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
+      const m = /const BUILD = "([^"]+)"/.exec(await r.text()); if (!m || m[1] === BUILD) return;
+      if (!$("#upd")) { const u = document.createElement("button"); u.id = "upd"; u.type = "button"; u.textContent = "Nuova versione disponibile · tocca per aggiornare"; u.onclick = () => location.replace(location.pathname + "?v=" + encodeURIComponent(m[1])); document.body.appendChild(u); }
+    } catch (e) {}
+  }
+  setTimeout(checkUpdate, 2500);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(); });
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
+  // ---------- azioni sui messaggi
+  const AI = {
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+    ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    redo: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+    edit: '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17l-1 3zM14 7l3 3"/>'
+  };
+  function abtn(ic, label, fn) { const b = document.createElement("button"); b.className = "ab"; b.type = "button"; b.setAttribute("aria-label", label); b.title = label; b.innerHTML = '<svg viewBox="0 0 24 24">' + AI[ic] + "</svg>"; b.onclick = fn; return b; }
+  function copyText(t, btn) {
+    const done = () => { btn.classList.add("ok"); const sv0 = btn.innerHTML; btn.innerHTML = '<svg viewBox="0 0 24 24">' + AI.ok + "</svg>"; setTimeout(() => { btn.classList.remove("ok"); btn.innerHTML = sv0; }, 1200); };
+    const fb = () => { const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0;top:0"; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); done(); } catch (e) {} a.remove(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fb); else fb();
+  }
+  function paintActs() {
+    log.querySelectorAll(".acts").forEach((a) => a.remove());
+    const ms = [...log.querySelectorAll(".m")];
+    const okAi = (m) => m.classList.contains("ai") && !m.classList.contains("err") && m.lastChild._raw != null;
+    const lastAi = [...ms].reverse().find(okAi), lastUser = [...ms].reverse().find((m) => m.classList.contains("user") && m.lastChild._raw != null);
+    const lastIsAi = ms.length && ms[ms.length - 1] === lastAi;
+    ms.forEach((m) => {
+      const t = m.lastChild, a = document.createElement("div"); a.className = "acts";
+      if (okAi(m)) {
+        const c = abtn("copy", "Copia", () => copyText(t._raw, c)); a.appendChild(c);
+        if (m === lastAi && lastIsAi && !S.busy) a.appendChild(abtn("redo", "Rigenera", regen));
+      } else if (m === lastUser && !S.busy && m.classList.contains("user")) {
+        a.appendChild(abtn("edit", "Modifica", editLast));
+        const c = abtn("copy", "Copia", () => copyText(t._raw, c)); a.appendChild(c);
+      } else return;
+      m.appendChild(a);
+    });
+  }
+  function regen() {
+    if (S.busy) return; const last = S.hist[S.hist.length - 1]; if (!last || last.role !== "assistant") return;
+    S.hist.pop(); const ms = log.querySelectorAll(".m"); if (ms.length) ms[ms.length - 1].remove();
+    const lu = S.hist[S.hist.length - 1]; generate(lu && lu.img && S.lastImgs ? S.lastImgs : []);
+  }
+  function editLast() {
+    if (S.busy) return; let i = S.hist.length - 1; while (i >= 0 && S.hist[i].role !== "user") i--; if (i < 0) return;
+    const m = S.hist[i]; S.hist.splice(i); renderAll(); $("#in").value = m.content; autosize(); $("#in").focus(); touchChat(); sync();
+  }
+  log.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".cc"); if (!b) return; const pre = b.nextElementSibling; if (pre) { copyText(pre.textContent, b); } });
+  function toast(msg) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); } t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 3200); }
+  const sleep = (ms, sig) => new Promise((ok, ko) => { const h = setTimeout(ok, ms); if (sig) sig.addEventListener("abort", () => { clearTimeout(h); ko(new DOMException("Aborted", "AbortError")); }); });
+  const shortM = (m) => (m || "").split("/").pop();
+  const note = (t) => '<div class="stopnote">' + esc(t) + "</div>";
+  function altModel(cur, needVis) {
+    const ids = needVis ? visionIds().filter((v) => v !== cur) : [...$("#model").options].map((x) => x.value).filter((v) => v !== "custom" && v !== cur);
+    return ids[0] || null;
+  }
+
+  async function send(text, opt) {
+    opt = opt || {}; if (S.rec) S.rec.stop(); text = text.trim(); if (!text || S.busy) return;
+    if (!opt.keep) { $("#in").value = ""; autosize(); }
     if (text === "/nuova") { newChat(); return; }
     if (text === "/pulisci") { deleteChat(S.cur); return; }
     if (text === "/esci") { doLogout(); return; }
-    const imgs = S.pend.slice(); S.pend = []; paintPend();
-    { const mt = addMsg("user", text); imgs.forEach((d) => { const im = document.createElement("img"); im.className = "uimg"; im.src = d; mt.appendChild(im); }); }
+    const imgs = opt.imgs || S.pend.slice(); if (!opt.imgs) { S.pend = []; paintPend(); }
+    const mt = addMsg("user", text); mt._raw = text; imgs.forEach((d) => { const im = document.createElement("img"); im.className = "uimg"; im.src = d; mt.appendChild(im); });
     if (!S.session) { addMsg("ai", "Prima devi accedere: usa «Accedi / Registrati» nel pannello Account.", "err"); $("#login").click(); return; }
     if (!S.hasKey) { addMsg("ai", "Prima salva la tua chiave NVIDIA nel pannello Account.", "err"); return; }
+    S.lastSend = { text, imgs }; S.lastImgs = imgs;
     S.hist.push(imgs.length ? { role: "user", content: text, img: imgs.length } : { role: "user", content: text });
-    const sys = "Sei JARVIS, un assistente intelligente in stile sci-fi. Rispondi sempre in italiano (salvo diversa richiesta), in modo chiaro e conciso. Se non sai qualcosa, dillo." + (prefs.nick.trim() ? " L'utente si chiama " + prefs.nick.trim() + ": usa il suo nome ogni tanto, con naturalezza." : "") + fileContext();
-    const out = addMsg("ai", ""); out.innerHTML = "…"; busy(true);
-    const t0 = performance.now(); let acc = ""; const inCh = sys.length + S.hist.slice(-30).reduce((a, m) => a + m.content.length, 0), mdl = imgs.length ? visionModel() : prefs.model;
+    generate(imgs);
+  }
+
+  async function generate(imgs) {
+    imgs = imgs || [];
+    const sys = "Sei JARVIS, un assistente intelligente in stile sci-fi. Rispondi sempre in italiano (salvo diversa richiesta), in modo chiaro e conciso. Se non sai qualcosa, dillo." + (prefs.nick.trim() ? " L'utente si chiama " + prefs.nick.trim() + ": usa il suo nome ogni tanto, con naturalezza." : "") + ((prefs.ins || "").trim() ? " Istruzioni personali dell'utente (seguile sempre): " + prefs.ins.trim() : "") + fileContext();
+    const out = addMsg("ai", ""); out.innerHTML = "…"; busy(true); paintActs();
+    if (U.recent.length >= 35) toast("Sei vicino al limite di 40 richieste al minuto.");
+    const t0 = performance.now(); let acc = "", mdl = imgs.length ? visionModel() : prefs.model;
+    const inCh = sys.length + S.hist.slice(-30).reduce((a, m) => a + m.content.length, 0);
     S.abort = new AbortController();
+    const body = () => JSON.stringify({ model: mdl, temperature: prefs.temp / 100, max_tokens: 1500, messages: [{ role: "system", content: sys }].concat(S.hist.slice(-30).map((m, i, a) => (imgs.length && i === a.length - 1 ? { role: "user", content: [{ type: "text", text: m.content }].concat(imgs.map((d) => ({ type: "image_url", image_url: { url: d } }))) } : { role: m.role, content: m.content }))) });
     try {
       const t = await token(); if (!t) throw new Error("Sessione scaduta: rifai l'accesso.");
-      const r = await fetch(SB + "/functions/v1/chat", { method: "POST", signal: S.abort.signal, headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + t }, body: JSON.stringify({ model: mdl, temperature: prefs.temp / 100, max_tokens: 1500, messages: [{ role: "system", content: sys }].concat(S.hist.slice(-30).map((m, i, a) => (imgs.length && i === a.length - 1 ? { role: "user", content: [{ type: "text", text: m.content }].concat(imgs.map((d) => ({ type: "image_url", image_url: { url: d } }))) } : { role: m.role, content: m.content }))) }) });
-      if (!r.ok) { let m = "Errore " + r.status; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); }
+      let r, tried = 0;
+      for (;;) {
+        let err = null;
+        try {
+          r = await fetch(SB + "/functions/v1/chat", { method: "POST", signal: S.abort.signal, headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + t }, body: body() });
+          if (!r.ok) { let m = "Errore " + r.status; try { m = (await r.json()).error || m; } catch (e) {} err = new Error(m); }
+        } catch (e) { if (e.name === "AbortError") throw e; err = new Error("Errore di rete."); err.net = true; }
+        if (!err) break;
+        if (tried >= 2) throw err;
+        if (err.net || /Troppe richieste|NVIDIA ha risposto 5\d\d/.test(err.message)) { tried++; out.innerHTML = note("Il servizio è occupato, riprovo tra un attimo…"); await sleep(2000, S.abort.signal); continue; }
+        if (/Modello non trovato|non è più disponibile/.test(err.message)) {
+          const alt = altModel(mdl, imgs.length); if (!alt) throw err; tried++;
+          out.innerHTML = note("Il modello «" + shortM(mdl) + "» non è disponibile: provo con «" + shortM(alt) + "»…");
+          mdl = alt; if (!imgs.length) { prefs.model = alt; sv(LS + ".p", prefs); paintPrefs(); }
+          continue;
+        }
+        throw err;
+      }
+      out.innerHTML = "…";
       const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
       for (;;) {
         const { done, value } = await rd.read(); if (done) break;
@@ -868,15 +1053,18 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
         let i; while ((i = buf.indexOf("\n")) >= 0) {
           const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
           if (!line.startsWith("data:")) continue; const d = line.slice(5).trim(); if (d === "[DONE]") continue;
-          try { const c = JSON.parse(d).choices[0].delta.content; if (c) { if (!acc) $("#tTtf").textContent = ((performance.now() - t0) / 1000).toFixed(1).replace(".", ",") + " s"; acc += c; out.innerHTML = md(acc); log.scrollTop = log.scrollHeight; } } catch (e) {}
+          try { const c = JSON.parse(d).choices[0].delta.content; if (c) { if (!acc) $("#tTtf").textContent = ((performance.now() - t0) / 1000).toFixed(1).replace(".", ",") + " s"; const near = log.scrollHeight - log.scrollTop - log.clientHeight < 90; acc += c; out.innerHTML = md(acc); if (near) log.scrollTop = log.scrollHeight; } } catch (e) {}
         }
       }
       if (!acc.trim()) throw new Error("Risposta vuota dal modello.");
-      track(mdl, inCh, acc.length, true); S.hist.push({ role: "assistant", content: acc }); $("#tLat").textContent = ((performance.now() - t0) / 1000).toFixed(1).replace(".", ",") + " s"; $("#sNet").textContent = "ok"; $("#sNet").className = "ok";
+      out._raw = acc; track(mdl, inCh, acc.length, true); S.hist.push({ role: "assistant", content: acc }); $("#tLat").textContent = ((performance.now() - t0) / 1000).toFixed(1).replace(".", ",") + " s"; $("#sNet").textContent = "ok"; $("#sNet").className = "ok";
     } catch (e) {
-      if (e.name === "AbortError") { if (acc) { track(mdl, inCh, acc.length, true); S.hist.push({ role: "assistant", content: acc, stopped: 1 }); out.insertAdjacentHTML("beforeend", '<div class="stopnote">Risposta interrotta dall\u2019utente</div>'); } else { S.hist.pop(); out.innerHTML = '<div class="stopnote">Risposta interrotta dall\u2019utente</div>'; } }
-      else { track(mdl, inCh, 0, false); S.hist.pop(); out.parentNode.classList.add("err"); out.textContent = e.message || "Errore di rete."; $("#sNet").textContent = "errore"; $("#sNet").className = "bad"; }
-    } finally { busy(false); $("#tMsg").textContent = S.hist.length; touchChat(); sync(); }
+      if (e.name === "AbortError") { if (acc) { out._raw = acc; track(mdl, inCh, acc.length, true); S.hist.push({ role: "assistant", content: acc, stopped: 1 }); out.insertAdjacentHTML("beforeend", note("Risposta interrotta dall’utente")); } else { S.hist.pop(); out.innerHTML = note("Risposta interrotta dall’utente"); } }
+      else {
+        track(mdl, inCh, 0, false); S.hist.pop(); out.parentNode.classList.add("err"); out.textContent = e.message || "Errore di rete."; $("#sNet").textContent = "errore"; $("#sNet").className = "bad";
+        const rb = document.createElement("button"); rb.className = "retry"; rb.type = "button"; rb.textContent = "Riprova"; rb.onclick = () => { if (S.busy || !S.lastSend) return; const L = S.lastSend, ms = log.querySelectorAll(".m"); if (ms.length) ms[ms.length - 1].remove(); const ms2 = log.querySelectorAll(".m"); if (ms2.length && ms2[ms2.length - 1].classList.contains("user")) ms2[ms2.length - 1].remove(); send(L.text, { imgs: L.imgs, keep: true }); }; out.appendChild(rb);
+      }
+    } finally { busy(false); $("#tMsg").textContent = S.hist.length; touchChat(); sync(); paintActs(); }
   }
   function autosize() { const i = $("#in"); i.style.height = "auto"; i.style.height = Math.min(i.scrollHeight, 130) + "px"; }
   $("#in").addEventListener("input", autosize);
@@ -892,7 +1080,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   const t0 = Date.now(); setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000), p = (n) => String(n).padStart(2, "0"); $("#tSes").textContent = p(Math.floor(s / 3600)) + ":" + p(Math.floor(s / 60) % 60) + ":" + p(s % 60); }, 1000);
 
   // ---------- avvio
-  const p0 = ld(LS + ".p"); if (p0) { prefs.model = p0.model || prefs.model; if (typeof p0.temp === "number") prefs.temp = p0.temp; if (p0.skin) prefs.skin = p0.skin; if (typeof p0.nick === "string") { prefs.nick = p0.nick; $("#nick").value = p0.nick; } if (p0.manual) prefs.manual = true; }
+  const p0 = ld(LS + ".p"); if (p0) { prefs.model = p0.model || prefs.model; if (typeof p0.temp === "number") prefs.temp = p0.temp; if (p0.skin) prefs.skin = p0.skin; if (typeof p0.nick === "string") { prefs.nick = p0.nick; $("#nick").value = p0.nick; } if (typeof p0.ins === "string") { prefs.ins = p0.ins; $("#ins").value = p0.ins; $("#insn").textContent = p0.ins.length; } if (p0.theme) { prefs.theme = p0.theme; $("#theme").value = p0.theme; } if (p0.manual) prefs.manual = true; }
   paintPrefs();
   (function () {
     const c0 = ld(LS + ".c"), h0 = ld(LS + ".h");
