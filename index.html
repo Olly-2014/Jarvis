@@ -566,14 +566,18 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     const c0 = curChat(); if (c0 && !c0.msgs.length && c0.id !== id) S.chats = S.chats.filter((x) => x.id !== c0.id);
     setCur(c); renderAll(); paintList(); persistLocal(); closeDrawer();
   }
+  let TOMB = ld(LS + ".t") || [];
+  function addTomb(ids) { let ch = false; ids.forEach((i) => { if (i && TOMB.indexOf(i) < 0) { TOMB.push(i); ch = true; } }); if (ch) { TOMB = TOMB.slice(-200); sv(LS + ".t", TOMB); } }
   function deleteChat(id) {
-    if (S.busy) return; S.chats = S.chats.filter((c) => c.id !== id);
+    if (S.busy) return; addTomb([id]); S.chats = S.chats.filter((c) => c.id !== id);
     if (S.cur === id) { S.cur = null; if (S.chats.length) { setCur(S.chats[0]); } else { newChat(true); } renderAll(); }
     paintList(); sync();
   }
   function touchChat() { const c = curChat(); if (!c || !c.msgs.length) return; c.updated = Date.now(); if (!c.title) { const f = c.msgs.find((m) => m.role === "user"); c.title = (f ? f.content : "Chat").replace(/\s+/g, " ").slice(0, 48); } S.chats.sort((a, b) => b.updated - a.updated); }
   function mergeRemote(arr) {
     if (!Array.isArray(arr) || !arr.length) return;
+    arr = arr.filter((r) => !r || TOMB.indexOf(r.id) < 0);
+    if (!arr.length) return;
     if (arr[0] && arr[0].role) arr = [{ id: "legacy", title: ((arr.find((m) => m.role === "user") || {}).content || "Chat").slice(0, 48), updated: 1, msgs: arr }];
     arr.forEach((r) => { if (!r || !Array.isArray(r.msgs)) return; const l = S.chats.find((c) => c.id === r.id); if (!l) S.chats.push({ id: r.id, title: r.title || "", updated: r.updated || 0, msgs: r.msgs }); else if ((r.updated || 0) > (l.updated || 0) && l.id !== S.cur) { l.msgs = r.msgs; l.title = r.title; l.updated = r.updated; } });
     S.chats.sort((a, b) => b.updated - a.updated); const c = curChat(); if (c) S.hist = c.msgs;
@@ -682,7 +686,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "05.12 · 14.25";
+  const BUILD = "09.12 · 14.40";
   const sbody = $("#sbody");
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
   function paintSettings() {
@@ -744,8 +748,8 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     try {
       const rows = await api("/rest/v1/jarvis_state?select=chat,settings&limit=1");
       if (rows && rows[0]) {
-        mergeRemote(rows[0].chat); persistLocal(); paintList();
-        const st = rows[0].settings || {}; if (st.model) { prefs.model = st.model; } if (typeof st.temp === "number") prefs.temp = st.temp; if (st.skin) prefs.skin = st.skin; if (st.manual) prefs.manual = true; if (typeof st.nick === "string") { prefs.nick = st.nick; $("#nick").value = st.nick; paintEmpty(); } if (st.usage && st.usage.devs) mergeUsage(st.usage.devs); if (typeof st.ins === "string") { prefs.ins = st.ins; $("#ins").value = st.ins; } if (st.theme) { prefs.theme = st.theme; $("#theme").value = st.theme; applyTheme(); } paintPrefs();
+        const st = rows[0].settings || {}; if (Array.isArray(st.tomb)) { addTomb(st.tomb); const cur0 = S.cur; S.chats = S.chats.filter((c) => TOMB.indexOf(c.id) < 0 || c.id === cur0); }
+        mergeRemote(rows[0].chat); persistLocal(); paintList(); if (st.model) { prefs.model = st.model; } if (typeof st.temp === "number") prefs.temp = st.temp; if (st.skin) prefs.skin = st.skin; if (st.manual) prefs.manual = true; if (typeof st.nick === "string") { prefs.nick = st.nick; $("#nick").value = st.nick; paintEmpty(); } if (st.usage && st.usage.devs) mergeUsage(st.usage.devs); if (typeof st.ins === "string") { prefs.ins = st.ins; $("#ins").value = st.ins; } if (st.theme) { prefs.theme = st.theme; $("#theme").value = st.theme; applyTheme(); } paintPrefs();
         $("#tSync").textContent = "ok";
       } else $("#tSync").textContent = "nuovo account";
     } catch (e) { $("#tSync").textContent = "errore"; }
@@ -756,7 +760,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     if (!S.session) return;
     clearTimeout(syncT);
     syncT = setTimeout(async () => {
-      try { await api("/rest/v1/jarvis_state?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: { user_id: S.session.user.id, chat: S.chats.filter((c) => c.msgs.length).slice(0, 40).map((c) => ({ id: c.id, title: c.title, updated: c.updated, msgs: c.msgs.slice(-60) })), settings: Object.assign({}, prefs, { usage: { devs: Object.assign({}, UD, { [DEV]: compactU() }) } }), updated_at: new Date().toISOString() } }); $("#tSync").textContent = "ok"; } catch (e) { $("#tSync").textContent = "errore"; }
+      try { await api("/rest/v1/jarvis_state?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: { user_id: S.session.user.id, chat: S.chats.filter((c) => c.msgs.length).slice(0, 40).map((c) => ({ id: c.id, title: c.title, updated: c.updated, msgs: c.msgs.slice(-60) })), settings: Object.assign({}, prefs, { tomb: TOMB, usage: { devs: Object.assign({}, UD, { [DEV]: compactU() }) } }), updated_at: new Date().toISOString() } }); $("#tSync").textContent = "ok"; } catch (e) { $("#tSync").textContent = "errore"; }
     }, 600);
   }
   $("#saveKey").onclick = async () => {
@@ -859,14 +863,15 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   $("#pCam").onclick = () => { plusm.classList.remove("open"); $("#camin").click(); };
   $("#pTxt").onclick = () => { plusm.classList.remove("open"); $("#finput").click(); };
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) $("#pMic").style.display = "none";
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   $("#pMic").onclick = () => {
     plusm.classList.remove("open"); if (S.rec) { S.rec.stop(); return; }
-    const rec = new SR(); S.rec = rec; rec.lang = "it-IT"; rec.interimResults = true; rec.continuous = true;
+    if (!SR) { $("#in").focus(); toast("Qui la dettatura integrata non è disponibile: tocca il microfono 🎤 sulla tastiera del telefono."); return; }
+    const rec = new SR(); S.rec = rec; rec.lang = "it-IT"; rec.interimResults = true; rec.continuous = !IOS;
     const base = $("#in").value; let fin = "";
     rec.onresult = (e) => { let it = ""; for (let i = e.resultIndex; i < e.results.length; i++) { const tr = e.results[i][0].transcript; if (e.results[i].isFinal) fin += tr; else it += tr; } $("#in").value = (base ? base + " " : "") + fin + it; autosize(); };
     rec.onend = () => { S.rec = null; $("#plus").classList.remove("rec"); };
-    rec.onerror = (e) => { toast(e.error === "not-allowed" || e.error === "service-not-allowed" ? "Microfono non consentito: abilitalo nelle impostazioni di Safari." : "Dettatura non riuscita."); };
+    rec.onerror = (e) => { S.rec = null; $("#plus").classList.remove("rec"); if (e.error === "no-speech" || e.error === "aborted") { toast("Non ho sentito nulla."); return; } toast(e.error === "not-allowed" || e.error === "service-not-allowed" ? "Microfono non consentito: Impostazioni iPhone → Safari/App → Microfono e Dettatura (Impostazioni → Tastiera → Abilita dettatura). In alternativa usa il 🎤 della tastiera." : "Dettatura non riuscita: usa il 🎤 della tastiera."); };
     try { rec.start(); $("#plus").classList.add("rec"); toast("Sto ascoltando… tocca di nuovo per fermare."); } catch (x) { S.rec = null; }
   };
   function shrink(file) {
