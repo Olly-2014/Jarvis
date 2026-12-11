@@ -401,7 +401,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       <button id="tobot" aria-label="Vai in fondo"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
       <div id="imode" style="display:none"><span id="imt"></span><button type="button" id="imx" aria-label="Esci dalla modalità immagini">×</button></div>
       <div id="pend"></div>
-      <div id="plusm"><button id="pImg"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg>Foto o immagine</button><button id="pGen"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>Crea immagine</button><button id="pEdt"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg>Modifica immagine</button><button id="pCam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Scatta foto</button><button id="pMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Dettatura vocale</button><button id="pTxt"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>File di testo</button></div>
+      <div id="plusm"><button id="pImg"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg>Foto o immagine</button><button id="pGen"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>Crea immagine</button><button id="pCam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Scatta foto</button><button id="pMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Dettatura vocale</button><button id="pTxt"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>File di testo</button></div>
       <input type="file" id="imgin" accept="image/*" multiple style="display:none"><input type="file" id="camin" accept="image/*" capture="environment" style="display:none">
       <div class="inbar">
         <button class="plus" id="plus" aria-label="Allega" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -691,7 +691,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "11.12 · 15.00";
+  const BUILD = "11.12 · 15.10";
   const sbody = $("#sbody");
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
   function paintSettings() {
@@ -870,21 +870,19 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   S.imgMode = null;
   function setImgMode(m) {
     S.imgMode = m; const b = $("#imode"); b.style.display = m ? "flex" : "none";
-    $("#imt").textContent = m === "edit" ? "Modifica immagine: allega una foto e scrivi cosa cambiare" : m === "create" ? "Crea immagine: descrivi cosa vuoi" : "";
-    $("#in").placeholder = m === "edit" ? "Cosa vuoi cambiare nella foto?" : m === "create" ? "Descrivi l'immagine da creare…" : "Scrivi un messaggio…";
+    $("#imt").textContent = m ? "Crea immagine: descrivi cosa vuoi" : "";
+    $("#in").placeholder = m ? "Descrivi l'immagine da creare…" : "Scrivi un messaggio…";
   }
   $("#imx").onclick = () => setImgMode(null);
   $("#pGen").onclick = () => { plusm.classList.remove("open"); setImgMode("create"); $("#in").focus(); };
-  $("#pEdt").onclick = () => { plusm.classList.remove("open"); setImgMode("edit"); if (!S.pend.length) $("#imgin").click(); else $("#in").focus(); };
   async function makeImage(text, imgs) {
-    const edit = S.imgMode === "edit";
-    if (edit && !imgs.length) { addMsg("ai", "Per modificare un'immagine allegane una con il tasto +.", "err"); return; }
+    const edit = false;
     S.hist.push({ role: "user", content: (edit ? "[Modifica immagine] " : "[Crea immagine] ") + text });
     const out = addMsg("ai", ""); out.innerHTML = note(edit ? "Sto modificando l'immagine… può richiedere fino a un minuto." : "Sto creando l'immagine… qualche secondo."); busy(true);
     S.abort = new AbortController();
     try {
       const t = await token(); if (!t) throw new Error("Sessione scaduta: rifai l'accesso.");
-      let r; try { r = await fetch(SB + "/functions/v1/chat", { method: "POST", signal: S.abort.signal, headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + t }, body: JSON.stringify({ action: "image", mode: edit ? "edit" : "create", prompt: text, image: edit ? imgs[0] : undefined }) }); } catch (e) { if (e.name === "AbortError") throw e; throw new Error("Errore di rete."); }
+      let r; try { r = await fetch(SB + "/functions/v1/chat", { method: "POST", signal: S.abort.signal, headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + t }, body: JSON.stringify({ action: "image", mode: "create", prompt: text }) }); } catch (e) { if (e.name === "AbortError") throw e; throw new Error("Errore di rete."); }
       let j = null; try { j = await r.json(); } catch (e) {}
       if (!r.ok || !j || !j.image) throw new Error((j && j.error) || "Errore " + r.status);
       out.textContent = ""; const im = document.createElement("img"); im.className = "gimg"; im.src = j.image; im.alt = text; out.appendChild(im);
