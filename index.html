@@ -691,7 +691,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "17.12 · 15.20";
+  const BUILD = "17.12 · 15.30";
   const sbody = $("#sbody");
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
   function paintSettings() {
@@ -816,7 +816,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   };
 
   // ---------- elenco modelli (dall'account NVIDIA)
-  const BAD = /embed|rerank|retriev|guard|safety|parse|clip|vila|vision|ocr|tts|asr|riva|reward|detect|diffusion|stable|sdxl|flux|nemoretriever|-vl|image|audio|speech|translate|bge|nv-/i;
+  const BAD = /extract|pii|classif|nemoguard|topic|jailbreak|ranker|molmim|protein|segment|embed|rerank|retriev|guard|safety|parse|clip|vila|vision|ocr|tts|asr|riva|reward|detect|diffusion|stable|sdxl|flux|nemoretriever|-vl|image|audio|speech|translate|bge|nv-/i;
   const PREF = [/llama-3\.1-8b/i, /nemotron-nano/i, /llama-3\.2-3b/i, /gemma.*(2b|9b|12b)/i, /mistral-small|ministral|mistral-7b/i, /phi-3|phi-4/i, /llama-3\.3-70b/i, /nemotron-super/i];
   async function loadModels() {
     try {
@@ -1044,7 +1044,10 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   const note = (t) => '<div class="stopnote">' + esc(t) + "</div>";
   function altModel(cur, needVis) {
     if (needVis) { vdead.add(cur); return visionList([cur])[0] || null; }
-    const ids = needVis ? visionIds().filter((v) => v !== cur) : [...$("#model").options].map((x) => x.value).filter((v) => v !== "custom" && v !== cur);
+    vdead.add(cur);
+    const all = [...$("#model").options].map((x) => x.value).filter((v) => v !== "custom" && !vdead.has(v)), ids = [];
+    PREF.forEach((re) => all.filter((x) => re.test(x)).forEach((x) => { if (ids.indexOf(x) < 0) ids.push(x); }));
+    all.forEach((x) => { if (ids.indexOf(x) < 0) ids.push(x); });
     return ids[0] || null;
   }
 
@@ -1085,7 +1088,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
         if (!err) break;
         if (tried >= (imgs.length ? 5 : 2)) throw err;
         if (err.net || /Troppe richieste|NVIDIA ha risposto 5\d\d/.test(err.message)) { tried++; out.innerHTML = note("Il servizio è occupato, riprovo tra un attimo…"); await sleep(2000, S.abort.signal); continue; }
-        if (/Modello non trovato|non è più disponibile/.test(err.message)) {
+        if (/Modello non trovato|non è più disponibile|Richiesta non accettata dal modello/.test(err.message)) {
           const alt = altModel(mdl, imgs.length); if (!alt) throw err; tried++;
           out.innerHTML = note("Il modello «" + shortM(mdl) + "» non è disponibile: provo con «" + shortM(alt) + "»…");
           mdl = alt; if (!imgs.length) { prefs.model = alt; sv(LS + ".p", prefs); paintPrefs(); }
