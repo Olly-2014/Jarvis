@@ -691,7 +691,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "11.12 · 15.10";
+  const BUILD = "17.12 · 15.20";
   const sbody = $("#sbody");
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
   function paintSettings() {
@@ -923,14 +923,22 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     const b = $("#pend"); b.innerHTML = "";
     S.pend.forEach((d, i) => { const t = document.createElement("div"); t.className = "th"; const im = document.createElement("img"); im.src = d; const x = document.createElement("b"); x.textContent = "×"; x.onclick = () => { S.pend.splice(i, 1); paintPend(); }; t.append(im, x); b.appendChild(t); });
   }
-  const VIS = /vision|\bvl\b|-vl-|vlm|llava|pixtral|gemma-3|phi-3\.5-vision|phi-4-multimodal|paligemma|neva|kosmos|fuyu|llama-4/i;
-  const VPREF = [/llama-3\.2-11b-vision/i, /llama-3\.2-90b-vision/i, /phi-3\.5-vision/i, /gemma-3/i, /llama-4/i, /pixtral/i, /llava/i];
+  const VIS = /omni|vision|\bvl\b|-vl-|vlm|llava|pixtral|gemma-3|phi-3\.5-vision|phi-4-multimodal|paligemma|neva|kosmos|fuyu|llama-4/i;
+  const VPREF = [/nemotron-3\.5-super-vl/i, /nemotron-nano-12b-v2-vl/i, /nemotron-3-nano-omni/i, /qwen.*vl|qwen3\.5/i, /llama-4/i, /llama-3\.2-90b-vision/i, /gemma-3/i, /phi-3\.5-vision/i, /pixtral/i, /llava/i, /llama-3\.2-11b-vision/i];
+  const VDEF = ["nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia/nemotron-nano-12b-v2-vl", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"];
+  const vdead = new Set();
   const VBAD = /embed|rerank|guard|safety|reward|ocr|retriev|parse|detect|diffusion/i;
   function visionIds() { return (S.allIds || []).filter((x) => VIS.test(x) && !VBAD.test(x)); }
+  function visionList(skip) {
+    const v = visionIds().filter((x) => !vdead.has(x)), out = [];
+    for (const re of VPREF) v.filter((x) => re.test(x)).forEach((x) => { if (out.indexOf(x) < 0) out.push(x); });
+    v.forEach((x) => { if (out.indexOf(x) < 0) out.push(x); });
+    VDEF.forEach((x) => { if (out.indexOf(x) < 0 && !vdead.has(x) && (S.allIds || []).indexOf(x) < 0) out.push(x); });
+    return out.filter((x) => !skip || skip.indexOf(x) < 0);
+  }
   function visionModel() {
-    if (VIS.test(prefs.model)) return prefs.model;
-    const v = visionIds(); for (const re of VPREF) { const m = v.find((x) => re.test(x)); if (m) return m; }
-    return v[0] || "meta/llama-3.2-11b-vision-instruct";
+    if (VIS.test(prefs.model) && !vdead.has(prefs.model)) return prefs.model;
+    return visionList()[0] || VDEF[0];
   }
   // ---------- file
   $("#fadd").onclick = () => $("#finput").click();
@@ -1035,6 +1043,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   const shortM = (m) => (m || "").split("/").pop();
   const note = (t) => '<div class="stopnote">' + esc(t) + "</div>";
   function altModel(cur, needVis) {
+    if (needVis) { vdead.add(cur); return visionList([cur])[0] || null; }
     const ids = needVis ? visionIds().filter((v) => v !== cur) : [...$("#model").options].map((x) => x.value).filter((v) => v !== "custom" && v !== cur);
     return ids[0] || null;
   }
@@ -1074,7 +1083,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
           if (!r.ok) { let m = "Errore " + r.status; try { m = (await r.json()).error || m; } catch (e) {} err = new Error(m); }
         } catch (e) { if (e.name === "AbortError") throw e; err = new Error("Errore di rete."); err.net = true; }
         if (!err) break;
-        if (tried >= 2) throw err;
+        if (tried >= (imgs.length ? 5 : 2)) throw err;
         if (err.net || /Troppe richieste|NVIDIA ha risposto 5\d\d/.test(err.message)) { tried++; out.innerHTML = note("Il servizio è occupato, riprovo tra un attimo…"); await sleep(2000, S.abort.signal); continue; }
         if (/Modello non trovato|non è più disponibile/.test(err.message)) {
           const alt = altModel(mdl, imgs.length); if (!alt) throw err; tried++;
