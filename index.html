@@ -691,7 +691,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "17.12 · 15.70";
+  const BUILD = "17.12 · 15.80";
   const sbody = $("#sbody");
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
   function paintSettings() {
@@ -816,7 +816,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   };
 
   // ---------- elenco modelli (dall'account NVIDIA)
-  let IDLE_MS = 75000;
+  let IDLE_MS = 75000, FIRST_MS = 30000; const vslow = new Set();
   const BAD = /extract|pii|classif|nemoguard|topic|jailbreak|ranker|molmim|protein|segment|embed|rerank|retriev|guard|safety|parse|clip|vila|vision|ocr|tts|asr|riva|reward|detect|diffusion|stable|sdxl|flux|nemoretriever|-vl|image|audio|speech|translate|bge|nv-/i;
   const PREF = [/llama-3\.1-8b/i, /nemotron-nano-9b/i, /gemma.*(2b|9b|12b)/i, /mistral-small|ministral|mistral-7b/i, /llama-3\.2-3b/i, /nemotron-3-nano/i, /llama-3\.3-70b/i, /nemotron-super-49b/i, /nemotron-3-super-120b/i, /nemotron-3\.5-bolt/i, /nemotron-3-ultra/i, /nemotron-nano/i, /llama-3\.2-3b/i, /gemma.*(2b|9b|12b)/i, /mistral-small|ministral|mistral-7b/i, /phi-3|phi-4/i, /llama-3\.3-70b/i, /nemotron-super/i];
   async function loadModels() {
@@ -1044,10 +1044,10 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   const sleep = (ms, sig) => new Promise((ok, ko) => { const h = setTimeout(ok, ms); if (sig) sig.addEventListener("abort", () => { clearTimeout(h); ko(new DOMException("Aborted", "AbortError")); }); });
   const shortM = (m) => (m || "").split("/").pop();
   const note = (t) => '<div class="stopnote">' + esc(t) + "</div>";
-  function altModel(cur, needVis) {
-    markDead(cur);
+  function altModel(cur, needVis, soft) {
+    if (soft) vslow.add(cur); else markDead(cur);
     if (needVis) return visionList([cur])[0] || null;
-    const all = [...$("#model").options].map((x) => x.value).filter((v) => v !== "custom" && !vdead.has(v)), ids = [];
+    const all = [...$("#model").options].map((x) => x.value).filter((v) => v !== "custom" && !vdead.has(v) && !vslow.has(v)), ids = [];
     PREF.forEach((re) => all.filter((x) => re.test(x)).forEach((x) => { if (ids.indexOf(x) < 0) ids.push(x); }));
     all.forEach((x) => { if (ids.indexOf(x) < 0) ids.push(x); });
     return ids[0] || null;
@@ -1055,7 +1055,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
 
   async function send(text, opt) {
     opt = opt || {}; if (S.rec) S.rec.stop(); text = text.trim(); if (!text || S.busy) return;
-    if (!opt.keep) { $("#in").value = ""; autosize(); }
+    if (!opt.keep) { $("#in").value = ""; autosize(); S.slowN = 0; }
     if (text === "/nuova") { newChat(); return; }
     if (text === "/pulisci") { deleteChat(S.cur); return; }
     if (text === "/esci") { doLogout(); return; }
@@ -1074,13 +1074,13 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     const sys = "Sei JARVIS, un assistente intelligente in stile sci-fi. Rispondi sempre in italiano (salvo diversa richiesta), in modo chiaro e conciso. Se non sai qualcosa, dillo." + (prefs.nick.trim() ? " L'utente si chiama " + prefs.nick.trim() + ": usa il suo nome ogni tanto, con naturalezza." : "") + ((prefs.ins || "").trim() ? " Istruzioni personali dell'utente (seguile sempre): " + prefs.ins.trim() : "") + fileContext();
     const out = addMsg("ai", ""); out.innerHTML = "…"; busy(true); paintActs();
     if (U.recent.length >= 35) toast("Sei vicino al limite di 40 richieste al minuto.");
-    const t0 = performance.now(); let wt = 0, acc = "", mdl = imgs.length ? visionModel() : prefs.model;
+    const t0 = performance.now(); let wt = 0, think = false, acc = "", mdl = imgs.length ? visionModel() : prefs.model;
     const inCh = sys.length + S.hist.slice(-30).reduce((a, m) => a + m.content.length, 0);
-    S.abort = new AbortController(); S.idle = 0; const arm = () => { clearTimeout(S.idleT); S.idleT = setTimeout(() => { S.idle = 1; S.abort.abort(); }, IDLE_MS); }; arm();
+    S.abort = new AbortController(); S.idle = 0; const arm = () => { clearTimeout(S.idleT); const first = !acc && !think; S.idleT = setTimeout(() => { S.idle = first && !imgs.length && (S.slowN || 0) < 2 ? 2 : 1; S.abort.abort(); }, first && !imgs.length && (S.slowN || 0) < 2 ? FIRST_MS : IDLE_MS); }; arm();
     const body = () => JSON.stringify({ model: mdl, temperature: prefs.temp / 100, max_tokens: 3000, messages: [{ role: "system", content: sys }].concat(S.hist.slice(-30).map((m, i, a) => (imgs.length && i === a.length - 1 ? { role: "user", content: [{ type: "text", text: m.content }].concat(imgs.map((d) => ({ type: "image_url", image_url: { url: d } }))) } : { role: m.role, content: m.content }))) });
     try {
       const t = await token(); if (!t) throw new Error("Sessione scaduta: rifai l'accesso.");
-      let r, tried = 0, mtried = 0, think = false;
+      let r, tried = 0, mtried = 0;
       wt = setInterval(() => { if (!acc && !think) { const sec = Math.round((performance.now() - t0) / 1000); if (sec >= 5) out.innerHTML = note("Attendo la risposta del modello… " + sec + " s"); } }, 1000);
       for (;;) {
         let err = null;
@@ -1113,6 +1113,10 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       if (!acc.trim()) throw new Error(think ? "Il modello ha usato tutto lo spazio per ragionare e non ha risposto: riprova, oppure scegli un altro modello in Impostazioni." : "Risposta vuota dal modello.");
       out._raw = acc; track(mdl, inCh, acc.length, true); S.hist.push({ role: "assistant", content: acc }); $("#tLat").textContent = ((performance.now() - t0) / 1000).toFixed(1).replace(".", ",") + " s"; $("#sNet").textContent = "ok"; $("#sNet").className = "ok";
     } catch (e) {
+      if (e.name === "AbortError" && S.idle === 2) {
+        const alt = altModel(mdl, false, true);
+        if (alt) { S.slowN = (S.slowN || 0) + 1; const old = mdl; prefs.model = alt; sv(LS + ".p", prefs); paintPrefs(); const L = S.lastSend; out.innerHTML = note("«" + shortM(old) + "» è troppo lento: provo con «" + shortM(alt) + "»…"); if (L) setTimeout(() => { if (S.busy) return; const ms = log.querySelectorAll(".m"); if (ms.length) ms[ms.length - 1].remove(); const ms2 = log.querySelectorAll(".m"); if (ms2.length && ms2[ms2.length - 1].classList.contains("user")) ms2[ms2.length - 1].remove(); send(L.text, { imgs: L.imgs, keep: true }); }, 500); S.hist.pop(); return; }
+      }
       if (e.name === "AbortError" && S.idle) e = new Error("Il modello non risponde da oltre " + Math.round(IDLE_MS / 1000) + " secondi: tocca Riprova o scegli un altro modello in Impostazioni.");
       if (e.name === "AbortError") { if (acc) { out._raw = acc; track(mdl, inCh, acc.length, true); S.hist.push({ role: "assistant", content: acc, stopped: 1 }); out.insertAdjacentHTML("beforeend", note("Risposta interrotta dall’utente")); } else { S.hist.pop(); out.innerHTML = note("Risposta interrotta dall’utente"); } }
       else {
