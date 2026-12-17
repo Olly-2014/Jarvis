@@ -691,7 +691,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "17.12 · 15.80";
+  const BUILD = "17.12 · 15.90";
   const sbody = $("#sbody");
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
   function paintSettings() {
@@ -816,7 +816,9 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   };
 
   // ---------- elenco modelli (dall'account NVIDIA)
-  let IDLE_MS = 75000, FIRST_MS = 30000; const vslow = new Set();
+  let IDLE_MS = 75000, FIRST_MS = 14000; const vslow = new Set();
+  (function () { try { const o = JSON.parse(localStorage.getItem(LS + ".slow") || "{}"), n = Date.now(); Object.keys(o).forEach((k) => { if (n - o[k] < 216e5) vslow.add(k); }); } catch (e) {} })();
+  function markSlow(id) { vslow.add(id); try { const o = JSON.parse(localStorage.getItem(LS + ".slow") || "{}"); o[id] = Date.now(); localStorage.setItem(LS + ".slow", JSON.stringify(o)); } catch (e) {} }
   const BAD = /extract|pii|classif|nemoguard|topic|jailbreak|ranker|molmim|protein|segment|embed|rerank|retriev|guard|safety|parse|clip|vila|vision|ocr|tts|asr|riva|reward|detect|diffusion|stable|sdxl|flux|nemoretriever|-vl|image|audio|speech|translate|bge|nv-/i;
   const PREF = [/llama-3\.1-8b/i, /nemotron-nano-9b/i, /gemma.*(2b|9b|12b)/i, /mistral-small|ministral|mistral-7b/i, /llama-3\.2-3b/i, /nemotron-3-nano/i, /llama-3\.3-70b/i, /nemotron-super-49b/i, /nemotron-3-super-120b/i, /nemotron-3\.5-bolt/i, /nemotron-3-ultra/i, /nemotron-nano/i, /llama-3\.2-3b/i, /gemma.*(2b|9b|12b)/i, /mistral-small|ministral|mistral-7b/i, /phi-3|phi-4/i, /llama-3\.3-70b/i, /nemotron-super/i];
   async function loadModels() {
@@ -828,7 +830,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       const sel = $("#model"); sel.innerHTML = "";
       ids.forEach((id) => { const o = document.createElement("option"); o.value = id; o.textContent = id; sel.appendChild(o); });
       const c = document.createElement("option"); c.value = "custom"; c.textContent = "Altro (scrivi il nome)…"; sel.appendChild(c);
-      if (!ids.includes(prefs.model) || vdead.has(prefs.model) || !prefs.manual) { let pick = null; for (const re of PREF) { pick = ids.find((x) => re.test(x) && !vdead.has(x)); if (pick) break; } if (pick) prefs.model = pick; else if (!ids.includes(prefs.model)) prefs.model = ids[0]; sv(LS + ".p", prefs); }
+      if (!ids.includes(prefs.model) || vdead.has(prefs.model) || vslow.has(prefs.model) || !prefs.manual) { let pick = null; for (const re of PREF) { pick = ids.find((x) => re.test(x) && !vdead.has(x) && !vslow.has(x)); if (pick) break; } if (pick) prefs.model = pick; else if (!ids.includes(prefs.model)) prefs.model = ids[0]; sv(LS + ".p", prefs); }
       paintPrefs(); $("#tv").textContent = (prefs.temp / 100).toFixed(2).replace(".", ",");
     } catch (e) {}
   }
@@ -1045,7 +1047,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   const shortM = (m) => (m || "").split("/").pop();
   const note = (t) => '<div class="stopnote">' + esc(t) + "</div>";
   function altModel(cur, needVis, soft) {
-    if (soft) vslow.add(cur); else markDead(cur);
+    if (soft) markSlow(cur); else markDead(cur);
     if (needVis) return visionList([cur])[0] || null;
     const all = [...$("#model").options].map((x) => x.value).filter((v) => v !== "custom" && !vdead.has(v) && !vslow.has(v)), ids = [];
     PREF.forEach((re) => all.filter((x) => re.test(x)).forEach((x) => { if (ids.indexOf(x) < 0) ids.push(x); }));
