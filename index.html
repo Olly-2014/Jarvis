@@ -326,7 +326,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
 .th b{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:15px;line-height:22px;text-align:center;cursor:pointer}
 .m .txt .uimg{display:block;max-width:180px;max-height:180px;border-radius:12px;margin:4px 6px 4px 0;display:inline-block}
 .srow.red{color:var(--bad)}
-@media (min-width:1000px){html[data-skin="claude"] #sset{left:360px}}
+@media (min-width:1000px){html[data-skin="claude"] #sset{left:360px}html[data-skin="claude"] .panel.pg-open>input.field,html[data-skin="claude"] .panel.pg-open>textarea.field{display:block}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -762,7 +762,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "21.12 · 16.51";
+  const BUILD = "21.12 · 16.52";
   const sbody = $("#sbody");
   function modLab(id) { return (id || "").split("/").pop() || "—"; }
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
