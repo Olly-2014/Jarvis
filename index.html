@@ -740,7 +740,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "21.12 · 16.40";
+  const BUILD = "21.12 · 16.41";
   const sbody = $("#sbody");
   function modLab(id) { return (id || "").split("/").pop() || "—"; }
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
@@ -881,10 +881,10 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     st.textContent = typeof Notification === "undefined" ? "Questo browser non supporta le notifiche. Su iPhone aggiungi prima Jarvis alla schermata Home e aprilo da lì." : Notification.permission === "denied" ? "Le notifiche sono bloccate: abilitale nelle impostazioni del browser o di iOS per questo sito." : on ? "Attive su questo dispositivo." : "Disattivate su questo dispositivo.";
   }
   $("#notifBtn").onclick = async () => {
-    if (notifOn()) { localStorage.setItem(NK, "0"); paintNotif(); return; }
+    if (notifOn()) { try { localStorage.setItem(NK, "0"); } catch (e) {} paintNotif(); return; }
     if (typeof Notification === "undefined") { paintNotif(); return; }
     let p = Notification.permission; if (p === "default") { try { p = await Notification.requestPermission(); } catch (e) {} }
-    if (p === "granted") { localStorage.setItem(NK, "1"); showNote("Notifiche attive: ti avviso quando arriva una risposta."); }
+    if (p === "granted") { try { localStorage.setItem(NK, "1"); } catch (e) {} showNote("Notifiche attive: ti avviso quando arriva una risposta."); }
     paintNotif();
   };
   async function probeModel(id) {
@@ -985,7 +985,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       await api("/rest/v1/jarvis_images", { method: "POST", headers: { Prefer: "return=minimal" }, body: { id: uid(), user_id: me, prompt: String(prompt).slice(0, 500), data: d } });
       const old = await api("/rest/v1/jarvis_images?select=id&order=created_at.desc&offset=30&limit=50");
       for (const o of old || []) await api("/rest/v1/jarvis_images?id=eq." + encodeURIComponent(o.id), { method: "DELETE" });
-    } catch (e) { /* il salvataggio è facoltativo: l'immagine resta comunque mostrata */ }
+    } catch (e) { toast("Immagine creata, ma non salvata in galleria: scaricala se ti serve."); }
   }
   async function paintGal() {
     const g = $("#gal"); g.innerHTML = '<p class="note" style="grid-column:1/-1">Caricamento…</p>';
