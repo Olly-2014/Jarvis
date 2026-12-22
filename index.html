@@ -762,7 +762,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "21.12 · 16.52";
+  const BUILD = "21.12 · 16.53";
   const sbody = $("#sbody");
   function modLab(id) { return (id || "").split("/").pop() || "—"; }
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
@@ -1301,6 +1301,12 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
         } catch (e) { if (e.name === "AbortError") throw e; err = new Error("Errore di rete."); err.net = true; }
         if (!err) break;
         if (tried >= (imgs.length ? 5 : 2)) throw err;
+        if (/content safety/i.test(err.message)) {
+          if (++mtried > 6) throw err; const alt = altModel(mdl, imgs.length, true); if (!alt) throw err;
+          out.innerHTML = note("Il controllo di sicurezza di «" + shortM(mdl) + "» non risponde: provo con «" + shortM(alt) + "»…");
+          mdl = alt; if (!imgs.length) { prefs.model = alt; sv(LS + ".p", prefs); paintPrefs(); }
+          continue;
+        }
         if (err.net || /Troppe richieste|NVIDIA ha risposto 5\d\d/.test(err.message)) { tried++; out.innerHTML = note("Il servizio è occupato, riprovo tra un attimo…"); await sleep(2000, S.abort.signal); continue; }
         if (/Modello non trovato|non è più disponibile|Richiesta non accettata dal modello/.test(err.message)) {
           if (++mtried > 6) throw err; const alt = altModel(mdl, imgs.length); if (!alt) throw new Error("Nessun modello di NVIDIA risponde adesso: controlla la chiave o riprova più tardi."); 
