@@ -441,7 +441,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
         <p class="note" id="mfaSt">…</p>
         <button class="btn" id="mfaOn">Attiva verifica in due passaggi</button>
         <div id="mfaEn" style="display:none">
-          <p class="note">Scansiona il QR con un\u2019app di autenticazione (Google Authenticator, Authy…), poi scrivi il codice a 6 cifre.</p>
+          <p class="note">Scansiona il QR con un’app di autenticazione (Google Authenticator, Authy…), poi scrivi il codice a 6 cifre.</p>
           <img id="mfaQr" alt="QR code" style="width:180px;height:180px;background:#fff;border-radius:10px;display:block;margin:6px 0">
           <p class="note">Se non riesci a scansionare, chiave: <b id="mfaKey" style="word-break:break-all;user-select:all"></b></p>
           <input id="mfaC1" class="field" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Codice a 6 cifre">
@@ -762,7 +762,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "21.12 · 16.50";
+  const BUILD = "21.12 · 16.51";
   const sbody = $("#sbody");
   function modLab(id) { return (id || "").split("/").pop() || "—"; }
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
@@ -916,7 +916,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       const u = await mfaCall("/auth/v1/user");
       for (const x of (u.factors || [])) if (x.factor_type === "totp" && x.status !== "verified") { try { await mfaCall("/auth/v1/factors/" + x.id, "DELETE"); } catch (e) {} }
       const j = await mfaCall("/auth/v1/factors", "POST", { factor_type: "totp", friendly_name: "JARVIS-" + Date.now().toString(36), issuer: "J.A.R.V.I.S." });
-      S.mfaNew = j.id; $("#mfaQr").src = j.totp.qr_code; $("#mfaKey").textContent = j.totp.secret; $("#mfaC1").value = ""; $("#mfaEn").style.display = ""; m.textContent = "";
+      S.mfaNew = j.id; { const q = String(j.totp.qr_code || ""), i = q.indexOf("<svg"); $("#mfaQr").src = i >= 0 ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(q.slice(i)) : q; } $("#mfaKey").textContent = j.totp.secret; $("#mfaC1").value = ""; $("#mfaEn").style.display = ""; m.textContent = "";
     } catch (e) { m.textContent = e.message; } finally { $("#mfaOn").disabled = false; }
   };
   $("#mfaOk").onclick = async () => {
