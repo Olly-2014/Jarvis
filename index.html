@@ -436,6 +436,23 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       <button class="btn" id="saveKey">Salva chiave</button>
       <button class="btn warn" id="delKey" style="display:none">Elimina chiave</button>
       <p class="note" id="kinfo">La chiave viene salvata sul tuo account e non torna mai nel browser: la usa solo la funzione sul server.</p>
+      <div id="mfaSec" style="display:none">
+        <label class="l">Verifica in due passaggi</label>
+        <p class="note" id="mfaSt">…</p>
+        <button class="btn" id="mfaOn">Attiva verifica in due passaggi</button>
+        <div id="mfaEn" style="display:none">
+          <p class="note">Scansiona il QR con un\u2019app di autenticazione (Google Authenticator, Authy…), poi scrivi il codice a 6 cifre.</p>
+          <img id="mfaQr" alt="QR code" style="width:180px;height:180px;background:#fff;border-radius:10px;display:block;margin:6px 0">
+          <p class="note">Se non riesci a scansionare, chiave: <b id="mfaKey" style="word-break:break-all;user-select:all"></b></p>
+          <input id="mfaC1" class="field" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Codice a 6 cifre">
+          <button class="btn" id="mfaOk">Conferma e attiva</button>
+        </div>
+        <div id="mfaDis" style="display:none">
+          <input id="mfaC2" class="field" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Codice attuale per disattivare">
+          <button class="btn warn" id="mfaOff">Disattiva verifica</button>
+        </div>
+        <p class="note" id="mfaMsg"></p>
+      </div>
       <button class="btn" id="login">Accedi / Registrati</button>
       <button class="btn warn" id="logout" style="display:none">Esci</button>
       <button class="btn warn" id="delAcc" style="display:none">Elimina account…</button>
@@ -512,6 +529,11 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   <label class="l" for="pw">Password</label>
   <input id="pw" class="field" type="password" autocomplete="current-password" placeholder="almeno 8 caratteri">
   <button class="btn" id="go">Entra</button>
+  <div id="mfaBox" style="display:none">
+    <label class="l" for="mfa">Codice di verifica (app di autenticazione)</label>
+    <input id="mfa" class="field" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456">
+    <button class="btn" id="mfaGo">Verifica</button>
+  </div>
   <div id="amsg"></div>
   <button class="btn" id="acl" style="background:transparent;border-color:var(--line2);color:var(--mut)">Chiudi</button>
 </div></div>
@@ -740,7 +762,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "21.12 · 16.41";
+  const BUILD = "21.12 · 16.50";
   const sbody = $("#sbody");
   function modLab(id) { return (id || "").split("/").pop() || "—"; }
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
@@ -774,7 +796,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   function openSettings() { closeDrawer(); paintSettings(); const e = $("#sset"); e.classList.add("open"); e.scrollTop = 0; e.setAttribute("aria-hidden", "false"); }
   function closeSettings() { closePage(); $("#sset").classList.remove("open"); $("#sset").setAttribute("aria-hidden", "true"); }
-  function openPage(id) { closePage(); const p = document.getElementById(id); if (!p) return; if (id === "pg-not") paintNotif(); if (id === "pg-gal") paintGal(); p.classList.add("pg-open"); p.scrollTop = 0; $("#pgtit").textContent = p.dataset.t || ""; $("#pghead").classList.add("open"); }
+  function openPage(id) { closePage(); const p = document.getElementById(id); if (!p) return; if (id === "pg-not") paintNotif(); if (id === "pg-gal") paintGal(); if (id === "pg-acc") paintMfa(); p.classList.add("pg-open"); p.scrollTop = 0; $("#pgtit").textContent = p.dataset.t || ""; $("#pghead").classList.add("open"); }
   function closePage() { document.querySelectorAll(".panel.pg-open").forEach((p) => p.classList.remove("pg-open")); $("#pghead").classList.remove("open"); if ($("#sset").classList.contains("open")) paintSettings(); }
   $("#sclose").onclick = closeSettings; $("#pgback").onclick = closePage;
   $("#sinfo").onclick = () => openPage("pg-tips");
@@ -834,9 +856,9 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
 
   // ---------- login
   const A = $("#auth");
-  function authMode(m) { S.mode = m; $("#tabIn").className = m === "in" ? "on" : ""; $("#tabUp").className = m === "up" ? "on" : ""; $("#go").textContent = m === "in" ? "Entra" : "Crea account"; $("#pw").autocomplete = m === "in" ? "current-password" : "new-password"; $("#amsg").textContent = ""; }
-  $("#login").onclick = () => { A.classList.add("open"); authMode("in"); setTimeout(() => $("#em").focus(), 50); };
-  $("#acl").onclick = () => A.classList.remove("open");
+  function authMode(m) { if (S.mfaPend) mfaReset(); S.mode = m; $("#tabIn").className = m === "in" ? "on" : ""; $("#tabUp").className = m === "up" ? "on" : ""; $("#go").textContent = m === "in" ? "Entra" : "Crea account"; $("#pw").autocomplete = m === "in" ? "current-password" : "new-password"; $("#amsg").textContent = ""; }
+  $("#login").onclick = () => { mfaReset(); A.classList.add("open"); authMode("in"); setTimeout(() => $("#em").focus(), 50); };
+  $("#acl").onclick = () => { mfaReset(); A.classList.remove("open"); };
   $("#tabIn").onclick = () => authMode("in"); $("#tabUp").onclick = () => authMode("up");
   $("#go").onclick = async () => {
     const email = $("#em").value.trim(), password = $("#pw").value, am = $("#amsg");
@@ -848,10 +870,68 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       const r = await fetch(SB + url, { method: "POST", headers: { apikey: ANON, "Content-Type": "application/json" }, body: JSON.stringify({ email: email, password: password }) });
       const j = await r.json();
       if (!r.ok) { am.className = "bad"; am.textContent = j.msg || j.error_description || j.message || "Operazione non riuscita."; if (/invalid login/i.test(am.textContent)) am.textContent = "Email o password errate."; return; }
+      if (j.access_token && S.mode === "in") { const f = mfaFactor(j.user); if (f) { S.mfaPend = { j: j, f: f }; $("#mfaBox").style.display = ""; $("#go").style.display = "none"; am.className = ""; am.textContent = "Inserisci il codice dell\u2019app di autenticazione."; $("#mfa").value = ""; setTimeout(() => $("#mfa").focus(), 50); return; } }
       if (!j.access_token) { am.className = "ok"; am.textContent = "Account creato. Controlla l'email per confermarlo, poi accedi."; authMode("in"); return; }
       setSession(j); $("#pw").value = ""; A.classList.remove("open"); loadAccountData();
     } catch (e) { am.className = "bad"; am.textContent = "Rete non raggiungibile."; }
     finally { $("#go").disabled = false; }
+  };
+  function mfaFactor(u) { const a = (u && u.factors) || []; return a.find((x) => x.factor_type === "totp" && x.status === "verified") || null; }
+  function mfaReset() { S.mfaPend = null; $("#mfaBox").style.display = "none"; $("#go").style.display = ""; $("#mfa").value = ""; }
+  async function mfaVerify(tok, fid, code) {
+    const h = { apikey: ANON, Authorization: "Bearer " + tok, "Content-Type": "application/json" };
+    let r = await fetch(SB + "/auth/v1/factors/" + fid + "/challenge", { method: "POST", headers: h, body: "{}" }); let j = await r.json();
+    if (!r.ok) throw new Error(j.msg || j.message || "Verifica non riuscita.");
+    r = await fetch(SB + "/auth/v1/factors/" + fid + "/verify", { method: "POST", headers: h, body: JSON.stringify({ challenge_id: j.id, code: code }) }); j = await r.json();
+    if (!r.ok) throw new Error(/invalid|expired/i.test(j.msg || j.message || "") ? "Codice errato o scaduto." : (j.msg || j.message || "Verifica non riuscita."));
+    return j;
+  }
+  $("#mfaGo").onclick = async () => {
+    const p = S.mfaPend, am = $("#amsg"), code = $("#mfa").value.replace(/\s/g, ""); if (!p) return;
+    if (!/^\d{6}$/.test(code)) { am.className = "bad"; am.textContent = "Il codice ha 6 cifre."; return; }
+    $("#mfaGo").disabled = true; am.className = ""; am.textContent = "Attendi…";
+    try { const j = await mfaVerify(p.j.access_token, p.f.id, code); if (!j.user) j.user = p.j.user; mfaReset(); setSession(j); $("#pw").value = ""; am.textContent = ""; A.classList.remove("open"); loadAccountData(); }
+    catch (e) { am.className = "bad"; am.textContent = e.message || "Rete non raggiungibile."; }
+    finally { $("#mfaGo").disabled = false; }
+  };
+  $("#mfa").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#mfaGo").click(); });
+  async function mfaCall(path, method, body) {
+    const t = await token(); if (!t) throw new Error("Sessione scaduta: rifai l\u2019accesso.");
+    const r = await fetch(SB + path, { method: method || "GET", headers: { apikey: ANON, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const tx = await r.text(); let j = null; try { j = tx ? JSON.parse(tx) : null; } catch (e) {}
+    if (!r.ok) throw new Error((j && (j.msg || j.message)) || "Errore " + r.status); return j;
+  }
+  async function paintMfa() {
+    const sec = $("#mfaSec"); sec.style.display = S.session ? "" : "none"; if (!S.session) return;
+    $("#mfaEn").style.display = "none"; $("#mfaMsg").textContent = "";
+    try {
+      const u = await mfaCall("/auth/v1/user"), f = mfaFactor(u); S.mfaF = f;
+      $("#mfaSt").textContent = f ? "Attiva: ad ogni accesso ti serve il codice." : "Non attiva.";
+      $("#mfaOn").style.display = f ? "none" : ""; $("#mfaDis").style.display = f ? "" : "none";
+    } catch (e) { $("#mfaSt").textContent = "Non riesco a leggere lo stato."; $("#mfaOn").style.display = "none"; $("#mfaDis").style.display = "none"; }
+  }
+  $("#mfaOn").onclick = async () => {
+    const m = $("#mfaMsg"); m.textContent = "Attendi…"; $("#mfaOn").disabled = true;
+    try {
+      const u = await mfaCall("/auth/v1/user");
+      for (const x of (u.factors || [])) if (x.factor_type === "totp" && x.status !== "verified") { try { await mfaCall("/auth/v1/factors/" + x.id, "DELETE"); } catch (e) {} }
+      const j = await mfaCall("/auth/v1/factors", "POST", { factor_type: "totp", friendly_name: "JARVIS-" + Date.now().toString(36), issuer: "J.A.R.V.I.S." });
+      S.mfaNew = j.id; $("#mfaQr").src = j.totp.qr_code; $("#mfaKey").textContent = j.totp.secret; $("#mfaC1").value = ""; $("#mfaEn").style.display = ""; m.textContent = "";
+    } catch (e) { m.textContent = e.message; } finally { $("#mfaOn").disabled = false; }
+  };
+  $("#mfaOk").onclick = async () => {
+    const m = $("#mfaMsg"), code = $("#mfaC1").value.replace(/\s/g, "");
+    if (!/^\d{6}$/.test(code)) { m.textContent = "Il codice ha 6 cifre."; return; }
+    $("#mfaOk").disabled = true; m.textContent = "Attendi…";
+    try { const t = await token(); const j = await mfaVerify(t, S.mfaNew, code); if (!j.user) j.user = S.session.user; setSession(j); await paintMfa(); $("#mfaMsg").textContent = "Verifica in due passaggi attivata."; }
+    catch (e) { m.textContent = e.message; } finally { $("#mfaOk").disabled = false; }
+  };
+  $("#mfaOff").onclick = async () => {
+    const m = $("#mfaMsg"), code = $("#mfaC2").value.replace(/\s/g, ""), f = S.mfaF; if (!f) return;
+    if (!/^\d{6}$/.test(code)) { m.textContent = "Il codice ha 6 cifre."; return; }
+    $("#mfaOff").disabled = true; m.textContent = "Attendi…";
+    try { const t = await token(); const j = await mfaVerify(t, f.id, code); if (!j.user) j.user = S.session.user; setSession(j); await mfaCall("/auth/v1/factors/" + f.id, "DELETE"); $("#mfaC2").value = ""; await paintMfa(); $("#mfaMsg").textContent = "Verifica in due passaggi disattivata."; }
+    catch (e) { m.textContent = e.message; } finally { $("#mfaOff").disabled = false; }
   };
   $("#pw").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#go").click(); });
   async function doLogout() { try { const t = S.session && S.session.access_token; if (t) await fetch(SB + "/auth/v1/logout", { method: "POST", headers: { apikey: ANON, Authorization: "Bearer " + t } }); } catch (e) {} setSession(null); S.chats = []; S.cur = null; try { localStorage.removeItem(LS + ".c"); localStorage.removeItem(LS + ".h"); } catch (e) {} newChat(true); renderAll(); paintList(); $("#tSync").textContent = "—"; }
