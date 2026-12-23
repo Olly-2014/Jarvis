@@ -762,7 +762,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "21.12 · 16.54";
+  const BUILD = "21.12 · 16.55";
   const sbody = $("#sbody");
   function modLab(id) { return (id || "").split("/").pop() || "—"; }
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
@@ -994,7 +994,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     btn.disabled = false; btn.textContent = "Prova i modelli e scegli il più veloce";
   };
   $("#notifTest").onclick = () => showNote("Notifica di prova: funziona!");
-  let IDLE_MS = 75000, FIRST_MS = 14000; const vslow = new Set();
+  let IDLE_MS = 75000, FIRST_MS = 14000, FIRST_IMG_MS = 30000; const vslow = new Set();
   (function () { try { const o = JSON.parse(localStorage.getItem(LS + ".slow") || "{}"), n = Date.now(); Object.keys(o).forEach((k) => { if (n - o[k] < 216e5) vslow.add(k); }); } catch (e) {} })();
   function markSlow(id) { vslow.add(id); try { const o = JSON.parse(localStorage.getItem(LS + ".slow") || "{}"); o[id] = Date.now(); localStorage.setItem(LS + ".slow", JSON.stringify(o)); } catch (e) {} }
   const BAD = /extract|pii|classif|nemoguard|topic|jailbreak|ranker|molmim|protein|segment|embed|rerank|retriev|guard|safety|parse|clip|vila|vision|ocr|tts|asr|riva|reward|detect|diffusion|stable|sdxl|flux|nemoretriever|-vl|image|audio|speech|translate|bge|nv-/i;
@@ -1146,10 +1146,10 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     for (const re of VPREF) v.filter((x) => re.test(x)).forEach((x) => { if (out.indexOf(x) < 0) out.push(x); });
     v.forEach((x) => { if (out.indexOf(x) < 0) out.push(x); });
     VDEF.forEach((x) => { if (out.indexOf(x) < 0 && !vdead.has(x) && (S.allIds || []).indexOf(x) < 0) out.push(x); });
-    return out.filter((x) => !skip || skip.indexOf(x) < 0);
+    return out.filter((x) => !skip || skip.indexOf(x) < 0).sort((a, b) => (vslow.has(a) ? 1 : 0) - (vslow.has(b) ? 1 : 0));
   }
   function visionModel() {
-    if (VIS.test(prefs.model) && !vdead.has(prefs.model)) return prefs.model;
+    if (VIS.test(prefs.model) && !vdead.has(prefs.model) && !vslow.has(prefs.model)) return prefs.model;
     return visionList()[0] || VDEF[0];
   }
   // ---------- file
@@ -1287,7 +1287,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     if (U.recent.length >= 35) toast("Sei vicino al limite di 40 richieste al minuto.");
     const t0 = performance.now(); let wt = 0, think = false, cut = false, acc = "", mdl = imgs.length ? visionModel() : prefs.model;
     const inCh = sys.length + S.hist.slice(-30).reduce((a, m) => a + m.content.length, 0);
-    S.abort = new AbortController(); S.idle = 0; const arm = () => { clearTimeout(S.idleT); const first = !acc && !think; S.idleT = setTimeout(() => { S.idle = first && !imgs.length && (S.slowN || 0) < 2 ? 2 : 1; S.abort.abort(); }, first && !imgs.length && (S.slowN || 0) < 2 ? FIRST_MS : IDLE_MS); }; arm();
+    S.abort = new AbortController(); S.idle = 0; const arm = () => { clearTimeout(S.idleT); const first = !acc && !think; S.idleT = setTimeout(() => { S.idle = first && (S.slowN || 0) < 2 ? 2 : 1; S.abort.abort(); }, first && (S.slowN || 0) < 2 ? (imgs.length ? FIRST_IMG_MS : FIRST_MS) : IDLE_MS); }; arm();
     const body = () => JSON.stringify({ model: mdl, temperature: prefs.temp / 100, max_tokens: 3000, messages: [{ role: "system", content: sys }].concat(S.hist.slice(-30).map((m, i, a) => (imgs.length && i === a.length - 1 ? { role: "user", content: [{ type: "text", text: m.content }].concat(imgs.map((d) => ({ type: "image_url", image_url: { url: d } }))) } : { role: m.role, content: m.content }))) });
     try {
       const t = await token(); if (!t) throw new Error("Sessione scaduta: rifai l'accesso.");
@@ -1329,8 +1329,8 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
       out._raw = acc; track(mdl, inCh, acc.length, true); const secs = ((performance.now() - t0) / 1000).toFixed(1); out._meta = { m: mdl, s: secs }; S.hist.push(cut ? { role: "assistant", content: acc, m: mdl, s: secs, cut: 1 } : { role: "assistant", content: acc, m: mdl, s: secs }); $("#tLat").textContent = secs.replace(".", ",") + " s"; $("#sNet").textContent = "ok"; $("#sNet").className = "ok"; notifyDone(acc);
     } catch (e) {
       if (e.name === "AbortError" && S.idle === 2) {
-        const alt = altModel(mdl, false, true);
-        if (alt) { S.slowN = (S.slowN || 0) + 1; const old = mdl; prefs.model = alt; sv(LS + ".p", prefs); paintPrefs(); const L = S.lastSend; out.innerHTML = note("«" + shortM(old) + "» è troppo lento: provo con «" + shortM(alt) + "»…"); if (L) setTimeout(() => { if (S.busy) return; const ms = log.querySelectorAll(".m"); if (ms.length) ms[ms.length - 1].remove(); const ms2 = log.querySelectorAll(".m"); if (ms2.length && ms2[ms2.length - 1].classList.contains("user")) ms2[ms2.length - 1].remove(); send(L.text, { imgs: L.imgs, keep: true }); }, 500); S.hist.pop(); return; }
+        const vis = imgs.length > 0, alt = altModel(mdl, vis, true);
+        if (alt) { S.slowN = (S.slowN || 0) + 1; const old = mdl; if (!vis) { prefs.model = alt; sv(LS + ".p", prefs); paintPrefs(); } const L = S.lastSend; out.innerHTML = note("«" + shortM(old) + "» è troppo lento: provo con «" + shortM(alt) + "»…"); if (L) setTimeout(() => { if (S.busy) return; const ms = log.querySelectorAll(".m"); if (ms.length) ms[ms.length - 1].remove(); const ms2 = log.querySelectorAll(".m"); if (ms2.length && ms2[ms2.length - 1].classList.contains("user")) ms2[ms2.length - 1].remove(); send(L.text, { imgs: L.imgs, keep: true }); }, 500); S.hist.pop(); return; }
       }
       if (e.name === "AbortError" && S.idle) e = new Error("Il modello non risponde da oltre " + Math.round(IDLE_MS / 1000) + " secondi: tocca Riprova o scegli un altro modello in Impostazioni.");
       if (e.name === "AbortError") { if (acc) { out._raw = acc; track(mdl, inCh, acc.length, true); S.hist.push({ role: "assistant", content: acc, stopped: 1 }); out.insertAdjacentHTML("beforeend", note("Risposta interrotta dall’utente")); } else { S.hist.pop(); out.innerHTML = note("Risposta interrotta dall’utente"); } }
