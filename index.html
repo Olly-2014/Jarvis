@@ -762,7 +762,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
   }
   $("#uReset").onclick = () => { if (!confirm("Azzerare il conteggio dell'utilizzo?")) return; U.days = {}; U.models = {}; U.recent = []; U.tot = U.tok = U.err = 0; sv(UK, U); paintUsage(); };
   paintUsage();
-  const BUILD = "21.12 · 16.53";
+  const BUILD = "21.12 · 16.54";
   const sbody = $("#sbody");
   function modLab(id) { return (id || "").split("/").pop() || "—"; }
   function shortModel() { return (prefs.model || "").split("/").pop() || "—"; }
@@ -1291,7 +1291,7 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
     const body = () => JSON.stringify({ model: mdl, temperature: prefs.temp / 100, max_tokens: 3000, messages: [{ role: "system", content: sys }].concat(S.hist.slice(-30).map((m, i, a) => (imgs.length && i === a.length - 1 ? { role: "user", content: [{ type: "text", text: m.content }].concat(imgs.map((d) => ({ type: "image_url", image_url: { url: d } }))) } : { role: m.role, content: m.content }))) });
     try {
       const t = await token(); if (!t) throw new Error("Sessione scaduta: rifai l'accesso.");
-      let r, tried = 0, mtried = 0;
+      let r, tried = 0, mtried = 0, csTry = 0;
       wt = setInterval(() => { if (!acc && !think) { const sec = Math.round((performance.now() - t0) / 1000); if (sec >= 5) out.innerHTML = note("Attendo la risposta del modello… " + sec + " s"); } }, 1000);
       for (;;) {
         let err = null;
@@ -1302,10 +1302,8 @@ html[data-skin="hud"] #plusm,html[data-skin="hud"] #pend{display:none!important}
         if (!err) break;
         if (tried >= (imgs.length ? 5 : 2)) throw err;
         if (/content safety/i.test(err.message)) {
-          if (++mtried > 6) throw err; const alt = altModel(mdl, imgs.length, true); if (!alt) throw err;
-          out.innerHTML = note("Il controllo di sicurezza di «" + shortM(mdl) + "» non risponde: provo con «" + shortM(alt) + "»…");
-          mdl = alt; if (!imgs.length) { prefs.model = alt; sv(LS + ".p", prefs); paintPrefs(); }
-          continue;
+          if (++csTry > 3) throw new Error("Il controllo di sicurezza di NVIDIA non risponde in questo momento: non dipende dall\u2019app né dal modello. Riprova tra qualche minuto.");
+          out.innerHTML = note("Il controllo di sicurezza di NVIDIA non risponde, riprovo… (" + csTry + "/3)"); await sleep(csTry * 4000, S.abort.signal); continue;
         }
         if (err.net || /Troppe richieste|NVIDIA ha risposto 5\d\d/.test(err.message)) { tried++; out.innerHTML = note("Il servizio è occupato, riprovo tra un attimo…"); await sleep(2000, S.abort.signal); continue; }
         if (/Modello non trovato|non è più disponibile|Richiesta non accettata dal modello/.test(err.message)) {
